@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=375, initial-scale=1">
+  <title>Booking Flow — Prototype</title>
+  <link rel="stylesheet" href="../../../design-system/tokens.css?v=2">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #e5e5e5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 0;
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .screen {
+      width: 375px;
+      height: 812px;
+      background: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .view { position: absolute; inset: 0; display: none; }
+    .view.active { display: block; }
+
+    /* ── Status bar ── */
+    .status-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 14px;
+      z-index: 20;
+    }
+    .status-time {
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 15px; font-weight: 700;
+      color: #000; letter-spacing: -0.3px;
+      width: 54px; text-align: center;
+    }
+    .status-icons { height: 11.333px; width: 66.661px; }
+    .status-icons img { width: 100%; height: 100%; display: block; }
+
+    /* ── Search header ── */
+    .search-header {
+      position: absolute;
+      top: 0; left: 0.4px; width: 375px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      z-index: 19;
+      background: #fff;
+    }
+    .search-spacer { height: 44px; width: 100%; flex-shrink: 0; }
+    .search-field-row {
+      width: 335px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-field {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border: 2px solid #bcc5c9;
+      border-radius: 999px;
+      background: #fff;
+      min-width: 0;
+    }
+    .search-input-display {
+      flex: 1;
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 16px; font-weight: 500; line-height: 24px;
+      color: #202325;
+      white-space: nowrap; overflow: hidden;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .search-input-display .placeholder { color: #89959e; }
+    .search-cursor {
+      display: inline-block;
+      width: 2px; height: 18px;
+      background: #0f9aff;
+      margin-left: 1px;
+      animation: blink 1s step-end infinite;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .clear-btn {
+      width: 18px; height: 18px;
+      flex-shrink: 0;
+      border: none; background: none; padding: 0;
+      cursor: pointer;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.1s;
+    }
+    .clear-btn.visible { opacity: 1; pointer-events: all; }
+    .clear-btn img { width: 100%; height: 100%; display: block; }
+    .cancel-link {
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 14px; font-weight: 500; line-height: 16px;
+      color: #0f9aff; text-decoration: none;
+      white-space: nowrap; flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* ── Empty state (typing view) ── */
+    .empty-state {
+      position: absolute;
+      top: 122px; left: 50%;
+      transform: translateX(-50%);
+      width: 315px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .illustration { width: 200px; height: 200px; object-fit: contain; display: block; }
+    .hint-text {
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 16px; font-weight: 500; line-height: 24px;
+      color: #89959e; text-align: center;
+    }
+
+    /* ── Results ── */
+    .results-scroll {
+      position: absolute;
+      top: 122px; left: 0; right: 0;
+      bottom: 293px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 20px;
+    }
+    .results-scroll::-webkit-scrollbar { display: none; }
+
+    .provider-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+
+    .provider-card {
+      width: 100%;
+      padding: 18px 20px;
+      border: 1.5px solid #edf0f1;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .provider-card.selected { border-color: #0f9aff; background: #ecf7ff; }
+    .provider-card-inner { display: flex; gap: 16px; align-items: flex-start; }
+    .provider-icon { width: 32px; height: 32px; flex-shrink: 0; }
+    .provider-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .provider-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .provider-name { font-family: 'PP Neue Montreal TT', sans-serif; font-size: 16px; font-weight: 600; line-height: 24px; color: #202325; }
+    .provider-address { font-family: 'PP Neue Montreal TT', sans-serif; font-size: 14px; font-weight: 500; line-height: 16px; color: #89959e; }
+    .provider-address.dark { color: #202325; }
+    .provider-distance { font-family: 'PP Neue Montreal TT', sans-serif; font-size: 14px; font-weight: 500; line-height: 16px; color: #89959e; }
+
+    .add-provider-card {
+      width: 335px; padding: 16px 20px 20px;
+      display: flex; gap: 16px; align-items: center;
+      border: 1.5px solid #edf0f1; border-radius: 12px;
+      background: #fff; cursor: pointer;
+    }
+    .add-provider-icon { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .add-provider-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .add-provider-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .add-provider-title { font-size: 16px; font-weight: 600; line-height: 24px; color: #202325; }
+    .add-provider-desc { font-size: 14px; font-weight: 500; line-height: 16px; color: #89959e; }
+    .no-results-overlay {
+      display: none; position: absolute; top: 122px; left: 50%; transform: translateX(-50%);
+      width: 335px; z-index: 5;
+    }
+    .no-results-overlay.visible { display: block; }
+
+    /* ── FAB ── */
+    .fab {
+      position: absolute;
+      bottom: 313px; right: 20px;
+      width: 48px; height: 48px;
+      background: #0f9aff; border-radius: 999px;
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 15;
+      padding: 14px 13px 14px 15px;
+    }
+    .fab img { width: 10px; height: 17px; display: block; }
+
+    /* ── iOS Keyboard ── */
+    .keyboard {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(206, 210, 217, 0.7);
+      backdrop-filter: blur(35px);
+      z-index: 10;
+      user-select: none;
+    }
+    .keyboard-keys { height: 169px; position: relative; }
+    .key-row {
+      position: absolute; height: 43px;
+      display: flex; gap: 6px;
+    }
+    .key-row.top    { top: 8px;   left: 5px;     right: 6px; }
+    .key-row.middle { top: 62px;  left: 21.75px; right: 17.25px; }
+    .key-row.bottom { top: 116px; left: 58px;    right: 57px; }
+    .key {
+      flex: 1;
+      background: white; border-radius: 5px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 300; color: #000;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.07s;
+    }
+    .key:active { background: #d1d5db; }
+    .key-shift, .key-delete {
+      position: absolute; top: 116px; height: 43px; width: 42px;
+      background: #aeb3be; border-radius: 5px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.07s;
+    }
+    .key-shift { left: 3px; }
+    .key-delete { right: 3px; }
+    .key-shift:active, .key-delete:active { background: #9ca3af; }
+    .key-shift.caps { background: #fff; box-shadow: 0 0 0 1px #aeb3be, 0 1px 0 rgba(0,0,0,0.3); }
+    .key-shift img, .key-delete img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
+
+    .keyboard-ctrl { height: 124px; position: relative; }
+    .key-numbers, .key-return {
+      position: absolute; top: 3px; height: 43px; width: 87px;
+      background: #aeb3be; border-radius: 5px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #000; letter-spacing: -0.32px;
+      cursor: pointer;
+    }
+    .key-numbers { left: 3px; }
+    .key-return { right: 3px; }
+    .key-space {
+      position: absolute; top: 3px; left: 96px; right: 97px; height: 43px;
+      background: white; border-radius: 5px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #000; letter-spacing: -0.32px;
+      cursor: pointer;
+    }
+    .key-space:active, .key-numbers:active, .key-return:active { opacity: 0.7; }
+    .key-emoji, .key-mic {
+      position: absolute; top: 64px;
+      width: 42px; height: 42px;
+      cursor: pointer;
+    }
+    .key-emoji { left: 18px; }
+    .key-mic   { right: 18px; }
+    .key-emoji img, .key-mic img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .home-indicator {
+      position: absolute; top: 110px;
+      left: 50%; transform: translateX(-50%);
+      width: 133px; height: 6px;
+      background: #000; border-radius: 3px;
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      position: absolute; top: 0; left: 0; right: 0; height: 88px;
+      background: #fff; z-index: 20;
+    }
+    .page-nav {
+      position: absolute; top: 44px; left: 0; right: 0; height: 44px;
+      display: flex; align-items: center; padding: 0 20px;
+    }
+    .page-nav-back {
+      width: 32px; height: 32px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: none; border: none; padding: 0; cursor: pointer;
+    }
+    .page-nav-back img { width: 11px; height: 19px; display: block; }
+    .page-nav-right-group {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .page-nav-cancel {
+      font-size: 14px; font-weight: 600; line-height: 16px;
+      color: #76828b; cursor: pointer; white-space: nowrap;
+    }
+    .page-nav-right {
+      width: 24px; height: 24px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-nav-right img { width: 24px; height: 24px; display: block; }
+
+    /* ── Form views (with keyboard) ── */
+    .form-scroll {
+      position: absolute; top: 88px; left: 0; right: 0; bottom: 293px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 32px 20px 0;
+    }
+    .form-scroll-full {
+      position: absolute; top: 88px; left: 0; right: 0; bottom: 0;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 32px 20px 0;
+    }
+    .form-scroll::-webkit-scrollbar, .form-scroll-full::-webkit-scrollbar { display: none; }
+    .form-title-block { margin-bottom: 32px; }
+    .form-title {
+      font-size: 24px; font-weight: 600; line-height: 28px;
+      color: #202325; letter-spacing: -0.24px; margin-bottom: 8px;
+    }
+    .form-subtitle { font-size: 16px; font-weight: 500; line-height: 24px; color: #636c74; }
+    .form-field {
+      width: 100%; display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border: 2px solid #edf0f1; border-radius: 999px;
+      background: #fff; cursor: text;
+    }
+    .form-field-text {
+      flex: 1; font-size: 16px; font-weight: 500; line-height: 24px;
+      color: #202325; white-space: nowrap; overflow: hidden;
+      display: flex; align-items: center;
+    }
+    .form-field-text .placeholder { color: #89959e; }
+    .form-fab {
+      position: absolute; bottom: 313px; right: 22px;
+      width: 48px; height: 48px; background: #0f9aff; border-radius: 999px;
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      z-index: 15; padding: 14px 13px 14px 15px;
+    }
+    .form-fab.disabled { background: #acdcff; cursor: default; }
+    .form-fab img { width: 10px; height: 17px; display: block; }
+    .skip-abs {
+      position: absolute; left: 20px;
+      font-size: 16px; font-weight: 500; line-height: 24px;
+      color: #0f9aff; cursor: pointer; background: none; border: none; padding: 0;
+    }
+    .phone-field-row {
+      width: 100%; display: flex; align-items: flex-start; gap: 8px;
+    }
+    .phone-country-field {
+      width: 96px; flex-shrink: 0;
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 12px 8px 16px; border: 2px solid #bcc5c9; border-radius: 999px;
+      background: #fff; cursor: pointer; height: 42px; box-sizing: border-box;
+    }
+    .phone-country-text {
+      font-size: 16px; font-weight: 500; line-height: 24px; color: #202325;
+      white-space: nowrap; flex: 1;
+    }
+    .phone-country-chevron { flex-shrink: 0; }
+    .phone-number-field {
+      flex: 1; min-width: 0;
+      padding: 8px 16px; border: 2px solid #bcc5c9; border-radius: 999px;
+      background: #fff; height: 42px; box-sizing: border-box;
+      display: flex; align-items: center;
+    }
+
+    /* ── Selection views (days, hours — no keyboard) ── */
+    .selection-scroll {
+      position: absolute; top: 88px; left: 0; right: 0; bottom: 100px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 32px 20px 0;
+    }
+    .selection-scroll::-webkit-scrollbar { display: none; }
+    .list-fab {
+      position: absolute; bottom: 30px; right: 22px;
+      width: 48px; height: 48px; background: #0f9aff; border-radius: 999px;
+      border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      z-index: 15; padding: 14px 13px 14px 15px;
+    }
+    .list-fab img { width: 10px; height: 17px; display: block; }
+
+    /* ── Insurance flow ── */
+    .ins-action-block {
+      position: absolute; top: 336px; left: 50%; transform: translateX(-50%);
+      width: 282px; display: flex; flex-direction: column; align-items: center; gap: 24px;
+    }
+    .ins-primary-btn {
+      width: 100%; padding: 12px 32px; background: #0f9aff; border-radius: 999px; border: none;
+      font-family: 'PP Neue Montreal TT', sans-serif; font-size: 18px; font-weight: 600;
+      line-height: 22px; letter-spacing: -0.198px; color: #fff; cursor: pointer; text-align: center;
+    }
+    .ins-or-divider { width: 100%; display: flex; align-items: center; gap: 16px; }
+    .ins-or-line { flex: 1; height: 1px; background: #edf0f1; }
+    .ins-or-text { font-size: 18px; font-weight: 500; line-height: 24px; color: #89959e; flex-shrink: 0; }
+    .ins-scan-card {
+      width: 100%; padding: 42px 30px;
+      border: 1.5px dashed #edf0f1; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background: #fff; cursor: pointer;
+    }
+    .ins-scan-icon {
+      width: 32px; height: 32px; background: #0f9aff; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ins-scan-label {
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 18px; font-weight: 600; line-height: 22px; letter-spacing: -0.198px;
+      color: #0f9aff; text-align: center;
+    }
+    .ins-no-ins-link {
+      position: absolute; bottom: 73px; left: 50%; transform: translateX(-50%);
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 16px; font-weight: 500; line-height: 20px; color: #0f9aff;
+      background: none; border: none; cursor: pointer; white-space: nowrap;
+    }
+    .ins-pill-list { display: flex; flex-direction: column; gap: 20px; }
+    .ins-pill-list .pill { align-self: flex-start; }
+    .ins-id-card {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, calc(-50% + 166px));
+      width: 200px; height: 200px;
+      background: linear-gradient(135deg, #a6e4ff 0%, #0fa6ff 100%);
+      border-radius: 16px; padding: 24px 20px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .ins-id-card-name { font-size: 12px; font-weight: 500; color: #80d5ff; margin-bottom: 20px; }
+    .ins-id-card-member-label { font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.85); margin-bottom: 4px; }
+    .ins-id-card-member-value { font-size: 14px; font-weight: 500; color: #fff; }
+    .ins-review-scroll {
+      position: absolute; top: 88px; left: 0; right: 0; bottom: 80px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 32px 20px 0;
+    }
+    .ins-review-scroll::-webkit-scrollbar { display: none; }
+    .ins-card-row {
+      width: 100%; padding: 12px; border: 1.5px solid #edf0f1; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; background: #fff;
+    }
+    .ins-card-thumb {
+      width: 56px; height: 48px; background: #ebf7ff; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ins-card-info { display: flex; flex-direction: column; gap: 4px; }
+    .ins-card-title { font-size: 16px; font-weight: 600; line-height: 24px; color: #202325; }
+    .ins-card-sub { font-size: 14px; font-weight: 500; line-height: 16px; color: #89959e; }
+    .ins-info-row { width: 100%; display: flex; gap: 6px; align-items: flex-start; }
+    .ins-info-icon { width: 32px; height: 24px; display: flex; align-items: center; flex-shrink: 0; }
+    .ins-info-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .ins-info-header { display: flex; align-items: center; justify-content: space-between; }
+    .ins-info-title { font-size: 16px; font-weight: 600; line-height: 24px; color: #202325; }
+    .ins-info-edit { font-size: 16px; font-weight: 500; line-height: 20px; color: #89959e; text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; }
+    .ins-info-value { font-size: 16px; font-weight: 500; line-height: 20px; color: #89959e; }
+    .ins-add-btn {
+      padding: 6px 12px; border: 2px solid #edf0f1; border-radius: 999px;
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 14px; font-weight: 500; line-height: 16px; color: #0f9aff;
+      background: none; cursor: pointer; flex-shrink: 0;
+    }
+    .confirm-scroll {
+      position: absolute; top: 88px; left: 0; right: 0; bottom: 110px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 32px 20px 0;
+    }
+    .confirm-scroll::-webkit-scrollbar { display: none; }
+    .confirm-section-title {
+      font-size: 16px; font-weight: 600; line-height: 24px; color: #202325; padding-left: 10px;
+    }
+    .confirm-row { display: grid; grid-template-columns: 110px 1fr; padding: 10px 10px 0; }
+    .confirm-row-label {
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 14px; font-weight: 500; line-height: 16px; color: #bcc5c9;
+      text-transform: uppercase; padding-top: 3px;
+    }
+    .confirm-row-value {
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 16px; font-weight: 500; line-height: 20px; color: #202325;
+    }
+    .confirm-divider { height: 1px; background: #edf0f1; margin: 15px 10px 0; }
+    .confirm-comment-label {
+      font-size: 16px; font-weight: 600; line-height: 24px; color: #202325; padding: 10px 10px 0;
+    }
+    .confirm-comment-field {
+      margin: 10px 0 0; width: 100%; padding: 8px 16px;
+      border: 2px solid #edf0f1; border-radius: 999px; background: #fff;
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 16px; font-weight: 500; line-height: 20px; color: #89959e;
+      box-sizing: border-box; outline: none;
+    }
+    .confirm-slide-btn {
+      position: absolute; bottom: 30px; left: 30px; right: 30px; height: 56px;
+      background: #0f9aff; border-radius: 999px; border: none;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 28px; cursor: pointer;
+    }
+    .confirm-slide-btn-text {
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -0.24px;
+      color: #fff; flex: 1; text-align: center;
+    }
+
+    /* ── Address search header ── */
+    .addr-search-header {
+      position: absolute; top: 0; left: 0; right: 0;
+      background: #fff; z-index: 19;
+    }
+    .addr-search-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 20px; margin-top: 44px;
+    }
+    .addr-back-btn {
+      width: 32px; height: 32px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: none; border: none; padding: 0; cursor: pointer;
+    }
+    .addr-back-btn img { width: 11px; height: 19px; display: block; }
+    .addr-search-field {
+      flex: 1; display: flex; align-items: center; gap: 10px;
+      padding: 8px 16px; border: 2px solid #bcc5c9; border-radius: 999px;
+      background: #fff;
+    }
+    .addr-input-display {
+      flex: 1; font-size: 16px; font-weight: 500; line-height: 24px;
+      color: #202325; white-space: nowrap; overflow: hidden;
+      display: flex; align-items: center;
+    }
+    .addr-input-display .placeholder { color: #89959e; }
+    .addr-clear-btn {
+      width: 18px; height: 18px; flex-shrink: 0;
+      border: none; background: none; padding: 0; cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity 0.1s;
+    }
+    .addr-clear-btn.visible { opacity: 1; pointer-events: all; }
+    .addr-clear-btn img { width: 100%; height: 100%; display: block; }
+    .addr-results-area {
+      position: absolute; top: 108px; left: 0; right: 0; bottom: 293px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 20px;
+    }
+    .addr-results-area::-webkit-scrollbar { display: none; }
+    .addr-current-location {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid #edf0f1; cursor: pointer;
+    }
+    .addr-current-location-icon { width: 18px; height: 18px; flex-shrink: 0; }
+    .addr-current-location-icon img { width: 18px; height: 18px; display: block; }
+    .addr-current-location-text { font-size: 15px; font-weight: 600; line-height: 22px; color: #0f9aff; }
+    .addr-result {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid #edf0f1; cursor: pointer;
+    }
+    .addr-result:last-child { border-bottom: none; }
+    .addr-result-icon { width: 14px; height: 20px; flex-shrink: 0; }
+    .addr-result-icon img { width: 14px; height: 20px; display: block; }
+    .addr-result-text { flex: 1; }
+    .addr-result-name { font-size: 15px; font-weight: 600; line-height: 22px; color: #525a60; }
+    .addr-result-secondary { font-size: 14px; font-weight: 500; line-height: 18px; color: #89959e; }
+    .addr-empty-state {
+      position: absolute; top: 200px; left: 50%; transform: translateX(-50%);
+      width: 315px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+
+    /* ── Day / Hour selection ── */
+    .selection-title {
+      font-size: 24px; font-weight: 600; line-height: 28px;
+      color: #202325; letter-spacing: -0.24px; margin-bottom: 8px;
+    }
+    .selection-subtitle {
+      font-size: 16px; font-weight: 500; line-height: 24px;
+      color: #636c74; margin-bottom: 24px;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-group--any { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1.5px solid #edf0f1; }
+    .pill {
+      padding: 8px 16px; border: 2px solid #edf0f1; border-radius: 999px;
+      font-size: 16px; font-weight: 500; line-height: 24px; color: #636c74;
+      cursor: pointer; background: #fff; transition: all 0.1s; user-select: none;
+    }
+    .pill.selected { border-color: #636c74; background: #f3f4f5; color: #525a60; }
+    .pill.disabled { border-color: #f3f4f5; color: #bcc5c9; cursor: default; }
+
+    /* ── Existing patient screen ── */
+    .patient-btns {
+      position: absolute; top: 343px; left: 20px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .patient-btn {
+      padding: 8px 20px; border: 2px solid #edf0f1; border-radius: 999px;
+      font-family: 'PP Neue Montreal TT', sans-serif;
+      font-size: 16px; font-weight: 500; line-height: 24px; color: #636c74;
+      background: #fff; cursor: pointer; text-align: center;
+      transition: all 0.1s; user-select: none;
+      align-self: flex-start;
+    }
+  </style>
+</head>
+<body>
+<div class="screen" id="screen">
+
+  <!-- ── VIEW 1: Typing ── -->
+  <div class="view active" id="view-typing">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+    </div>
+    <div class="search-header">
+      <div class="search-spacer"></div>
+      <div class="search-field-row">
+        <div class="search-field">
+          <div class="search-input-display" id="display-typing">
+            <span class="search-cursor"></span>
+            <span class="placeholder" id="placeholder-typing">Search provider or facility</span>
+          </div>
+          <button class="clear-btn" id="clear-btn-typing" onmousedown="handleClear(event)">
+            <img src="../../../design-system/assets/field-clear.svg" alt="">
+          </button>
+        </div>
+        <a class="cancel-link" onmousedown="handleCancel(event)">Cancel</a>
+      </div>
+    </div>
+    <div class="empty-state">
+      <img class="illustration" src="../../../design-system/assets/illustration-search-empty.svg" alt="">
+      <p class="hint-text">Make sure you type at least three letters.</p>
+    </div>
+    <div class="keyboard" id="keyboard-typing">
+      <div class="keyboard-keys">
+        <div class="key-row top">
+          <div class="key" data-char="q">q</div><div class="key" data-char="w">w</div>
+          <div class="key" data-char="e">e</div><div class="key" data-char="r">r</div>
+          <div class="key" data-char="t">t</div><div class="key" data-char="y">y</div>
+          <div class="key" data-char="u">u</div><div class="key" data-char="i">i</div>
+          <div class="key" data-char="o">o</div><div class="key" data-char="p">p</div>
+        </div>
+        <div class="key-row middle">
+          <div class="key" data-char="a">a</div><div class="key" data-char="s">s</div>
+          <div class="key" data-char="d">d</div><div class="key" data-char="f">f</div>
+          <div class="key" data-char="g">g</div><div class="key" data-char="h">h</div>
+          <div class="key" data-char="j">j</div><div class="key" data-char="k">k</div>
+          <div class="key" data-char="l">l</div>
+        </div>
+        <div class="key-row bottom">
+          <div class="key" data-char="z">z</div><div class="key" data-char="x">x</div>
+          <div class="key" data-char="c">c</div><div class="key" data-char="v">v</div>
+          <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
+          <div class="key" data-char="m">m</div>
+        </div>
+        <div class="key-shift" id="shift-typing"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-typing"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+      </div>
+      <div class="keyboard-ctrl">
+        <div class="key-numbers">123</div>
+        <div class="key-space" id="space-typing">space</div>
+        <div class="key-return">return</div>
+        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW 2: Results ── -->
+  <div class="view" id="view-results">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+    </div>
+    <div class="search-header">
+      <div class="search-spacer"></div>
+      <div class="search-field-row">
+        <div class="search-field">
+          <div class="search-input-display" id="display-results">
+            <span id="text-results"></span>
+            <span class="search-cursor"></span>
+          </div>
+          <button class="clear-btn visible" id="clear-btn-results" onmousedown="handleClear(event)">
+            <img src="../../../design-system/assets/field-clear-filled.svg" alt="">
+          </button>
+        </div>
+        <a class="cancel-link" onmousedown="handleCancel(event)">Cancel</a>
+      </div>
+    </div>
+    <div class="no-results-overlay" id="no-results-overlay">
+      <div class="add-provider-card" onclick="navigateTo('view-add-name')">
+        <div class="add-provider-icon"><svg viewBox="0 0 26 28.4619" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><path d="M13 15.9619C18.4906 15.9619 23 19.5918 23 23.9619V25.4619H24.5C25.3284 25.4619 26 24.7903 26 23.9619C26 17.3225 19.4602 12.9619 13 12.9619C6.54395 12.9621 0 17.3044 0 23.9619C0 24.7903 0.671573 25.4619 1.5 25.4619H3V23.9619C3 19.577 7.50937 15.962 13 15.9619ZM13 14.4619V15.9619V12.9619C13 12.9619 13 14.4619 13 14.4619ZM18.5391 7.03809C18.5391 10.0967 16.0587 12.577 12.9999 12.5771C9.94157 12.577 7.46191 10.097 7.46191 7.03809C7.46191 3.98253 9.2843 1.94531 13 1.94531C16.7154 1.94531 18.5391 3.98237 18.5391 7.03809ZM13 0C8.28465 0 4.46191 3.07284 4.46191 7.03809C4.46191 11.0034 8.2843 14.0769 12.9999 14.0771C17.7154 14.0769 21.5391 11.0037 21.5391 7.03809C21.5387 3.07257 17.7151 0 13 0Z" fill="#BCC5C9"/></svg></div>
+        <div class="add-provider-info">
+          <p class="add-provider-title">Add your provider</p>
+          <p class="add-provider-desc">If your provider or clinic isn't listed, add them here.</p>
+        </div>
+      </div>
+    </div>
+    <div class="results-scroll">
+      <div class="provider-list" id="provider-list"></div>
+    </div>
+    <button class="fab" id="fab-results" onclick="navigateTo('view-patient')"><img src="../../../design-system/assets/fab-arrow.svg" alt=""></button>
+    <div class="keyboard" id="keyboard-results">
+      <div class="keyboard-keys">
+        <div class="key-row top">
+          <div class="key" data-char="q">q</div><div class="key" data-char="w">w</div>
+          <div class="key" data-char="e">e</div><div class="key" data-char="r">r</div>
+          <div class="key" data-char="t">t</div><div class="key" data-char="y">y</div>
+          <div class="key" data-char="u">u</div><div class="key" data-char="i">i</div>
+          <div class="key" data-char="o">o</div><div class="key" data-char="p">p</div>
+        </div>
+        <div class="key-row middle">
+          <div class="key" data-char="a">a</div><div class="key" data-char="s">s</div>
+          <div class="key" data-char="d">d</div><div class="key" data-char="f">f</div>
+          <div class="key" data-char="g">g</div><div class="key" data-char="h">h</div>
+          <div class="key" data-char="j">j</div><div class="key" data-char="k">k</div>
+          <div class="key" data-char="l">l</div>
+        </div>
+        <div class="key-row bottom">
+          <div class="key" data-char="z">z</div><div class="key" data-char="x">x</div>
+          <div class="key" data-char="c">c</div><div class="key" data-char="v">v</div>
+          <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
+          <div class="key" data-char="m">m</div>
+        </div>
+        <div class="key-shift" id="shift-results"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-results"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+      </div>
+      <div class="keyboard-ctrl">
+        <div class="key-numbers">123</div>
+        <div class="key-space" id="space-results">space</div>
+        <div class="key-return">return</div>
+        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW 3: Add Provider — Name ── -->
+  <div class="view" id="view-add-name">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-scroll">
+      <div class="form-title-block">
+        <h2 class="form-title">Enter your provider or facility name</h2>
+        <p class="form-subtitle">Make sure you enter the full name.</p>
+      </div>
+      <div class="form-field">
+        <div class="form-field-text" id="name-display">
+          <span class="search-cursor"></span>
+          <span class="placeholder">Type provider or facility name</span>
+        </div>
+      </div>
+    </div>
+    <button class="form-fab disabled" id="fab-add-name" onclick="if(!this.classList.contains('disabled')) navigateTo('view-add-address')">
+      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+    </button>
+    <div class="keyboard" id="keyboard-name">
+      <div class="keyboard-keys">
+        <div class="key-row top">
+          <div class="key" data-char="q">q</div><div class="key" data-char="w">w</div>
+          <div class="key" data-char="e">e</div><div class="key" data-char="r">r</div>
+          <div class="key" data-char="t">t</div><div class="key" data-char="y">y</div>
+          <div class="key" data-char="u">u</div><div class="key" data-char="i">i</div>
+          <div class="key" data-char="o">o</div><div class="key" data-char="p">p</div>
+        </div>
+        <div class="key-row middle">
+          <div class="key" data-char="a">a</div><div class="key" data-char="s">s</div>
+          <div class="key" data-char="d">d</div><div class="key" data-char="f">f</div>
+          <div class="key" data-char="g">g</div><div class="key" data-char="h">h</div>
+          <div class="key" data-char="j">j</div><div class="key" data-char="k">k</div>
+          <div class="key" data-char="l">l</div>
+        </div>
+        <div class="key-row bottom">
+          <div class="key" data-char="z">z</div><div class="key" data-char="x">x</div>
+          <div class="key" data-char="c">c</div><div class="key" data-char="v">v</div>
+          <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
+          <div class="key" data-char="m">m</div>
+        </div>
+        <div class="key-shift" id="shift-name"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-name"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+      </div>
+      <div class="keyboard-ctrl">
+        <div class="key-numbers">123</div>
+        <div class="key-space" id="space-name">space</div>
+        <div class="key-return">return</div>
+        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW 5: Add Provider — Address (form, taps to search) ── -->
+  <div class="view" id="view-add-address">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-scroll-full">
+      <div class="form-title-block">
+        <h2 class="form-title">What is the provider address?</h2>
+        <p class="form-subtitle">This will be used to schedule your appointment.</p>
+      </div>
+      <div class="form-field" onclick="navigateTo('view-add-address-search-empty')">
+        <div class="form-field-text">
+          <span id="address-preview-text" class="placeholder">Search address</span>
+        </div>
+      </div>
+    </div>
+    <button class="skip-abs" style="bottom:26px" onclick="navigateTo('view-add-phone')">Skip</button>
+    <button class="form-fab" style="bottom:20px" onclick="navigateTo('view-add-phone')">
+      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+    </button>
+  </div>
+
+  <!-- ── VIEW 6: Address Search — Empty ── -->
+  <div class="view" id="view-add-address-search-empty">
+    <div class="addr-search-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="addr-search-row">
+        <button class="addr-back-btn" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div class="addr-search-field">
+          <div class="addr-input-display" id="addr-display-empty">
+            <span class="placeholder">Search address</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="addr-results-area">
+      <div class="addr-current-location" onclick="selectAddress('Current location')">
+        <div class="addr-current-location-icon"><img src="../../../design-system/assets/icon-current-location.svg" alt=""></div>
+        <span class="addr-current-location-text">Current location</span>
+      </div>
+    </div>
+    <div class="addr-empty-state">
+      <img class="illustration" src="../../../design-system/assets/illustration-address-empty.svg?v=3" alt="">
+      <p class="hint-text">Start typing the address you need</p>
+    </div>
+    <div class="keyboard" id="keyboard-addr-empty">
+      <div class="keyboard-keys">
+        <div class="key-row top">
+          <div class="key" data-char="q">q</div><div class="key" data-char="w">w</div>
+          <div class="key" data-char="e">e</div><div class="key" data-char="r">r</div>
+          <div class="key" data-char="t">t</div><div class="key" data-char="y">y</div>
+          <div class="key" data-char="u">u</div><div class="key" data-char="i">i</div>
+          <div class="key" data-char="o">o</div><div class="key" data-char="p">p</div>
+        </div>
+        <div class="key-row middle">
+          <div class="key" data-char="a">a</div><div class="key" data-char="s">s</div>
+          <div class="key" data-char="d">d</div><div class="key" data-char="f">f</div>
+          <div class="key" data-char="g">g</div><div class="key" data-char="h">h</div>
+          <div class="key" data-char="j">j</div><div class="key" data-char="k">k</div>
+          <div class="key" data-char="l">l</div>
+        </div>
+        <div class="key-row bottom">
+          <div class="key" data-char="z">z</div><div class="key" data-char="x">x</div>
+          <div class="key" data-char="c">c</div><div class="key" data-char="v">v</div>
+          <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
+          <div class="key" data-char="m">m</div>
+        </div>
+        <div class="key-shift" id="shift-addrempty"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-addrempty"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+      </div>
+      <div class="keyboard-ctrl">
+        <div class="key-numbers">123</div>
+        <div class="key-space" id="space-addrempty">space</div>
+        <div class="key-return">return</div>
+        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW 7: Address Search — Typing / Results ── -->
+  <div class="view" id="view-add-address-search-typing">
+    <div class="addr-search-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="addr-search-row">
+        <button class="addr-back-btn" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div class="addr-search-field">
+          <div class="addr-input-display" id="addr-display-typing">
+            <span id="addr-text-typing"></span>
+            <span class="search-cursor"></span>
+          </div>
+          <button class="addr-clear-btn visible" id="addr-clear-btn" onmousedown="clearAddressQuery(event)">
+            <img src="../../../design-system/assets/field-clear-filled.svg" alt="">
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="addr-results-area" id="addr-results-list"></div>
+    <div class="keyboard" id="keyboard-addr-typing">
+      <div class="keyboard-keys">
+        <div class="key-row top">
+          <div class="key" data-char="q">q</div><div class="key" data-char="w">w</div>
+          <div class="key" data-char="e">e</div><div class="key" data-char="r">r</div>
+          <div class="key" data-char="t">t</div><div class="key" data-char="y">y</div>
+          <div class="key" data-char="u">u</div><div class="key" data-char="i">i</div>
+          <div class="key" data-char="o">o</div><div class="key" data-char="p">p</div>
+        </div>
+        <div class="key-row middle">
+          <div class="key" data-char="a">a</div><div class="key" data-char="s">s</div>
+          <div class="key" data-char="d">d</div><div class="key" data-char="f">f</div>
+          <div class="key" data-char="g">g</div><div class="key" data-char="h">h</div>
+          <div class="key" data-char="j">j</div><div class="key" data-char="k">k</div>
+          <div class="key" data-char="l">l</div>
+        </div>
+        <div class="key-row bottom">
+          <div class="key" data-char="z">z</div><div class="key" data-char="x">x</div>
+          <div class="key" data-char="c">c</div><div class="key" data-char="v">v</div>
+          <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
+          <div class="key" data-char="m">m</div>
+        </div>
+        <div class="key-shift" id="shift-addrtyping"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-addrtyping"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+      </div>
+      <div class="keyboard-ctrl">
+        <div class="key-numbers">123</div>
+        <div class="key-space" id="space-addrtyping">space</div>
+        <div class="key-return">return</div>
+        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW 8: Add Provider — Phone ── -->
+  <div class="view" id="view-add-phone">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-scroll">
+      <div class="form-title-block">
+        <h2 class="form-title">What is the provider phone number?</h2>
+        <p class="form-subtitle">This will be used to contact your provider and schedule your appointment.</p>
+      </div>
+      <div class="phone-field-row">
+        <div class="phone-country-field">
+          <span class="phone-country-text">🇨🇦 +1</span>
+          <svg class="phone-country-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 1L5 5L9 1" stroke="#636c74" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="phone-number-field">
+          <div class="form-field-text" id="phone-display">
+            <span class="search-cursor"></span>
+            <span class="placeholder">Phone number</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="skip-abs" style="bottom:344px" onclick="navigateTo('view-patient')">Skip</button>
+    <button class="form-fab" onclick="navigateTo('view-patient')">
+      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+    </button>
+    <div class="keyboard" id="keyboard-phone">
+      <div class="keyboard-keys">
+        <div class="key-row top">
+          <div class="key" data-char="1">1</div><div class="key" data-char="2">2</div>
+          <div class="key" data-char="3">3</div><div class="key" data-char="4">4</div>
+          <div class="key" data-char="5">5</div><div class="key" data-char="6">6</div>
+          <div class="key" data-char="7">7</div><div class="key" data-char="8">8</div>
+          <div class="key" data-char="9">9</div><div class="key" data-char="0">0</div>
+        </div>
+        <div class="key-row middle">
+          <div class="key" data-char="-">-</div><div class="key" data-char="/">/ </div>
+          <div class="key" data-char=":">&colon;</div><div class="key" data-char=";">&semi;</div>
+          <div class="key" data-char="(">(</div><div class="key" data-char=")">)</div>
+          <div class="key" data-char="$">$</div><div class="key" data-char="&amp;">&amp;</div>
+          <div class="key" data-char="@">@</div>
+        </div>
+        <div class="key-row bottom">
+          <div class="key" data-char=".">.</div><div class="key" data-char=",">,</div>
+          <div class="key" data-char="?">?</div><div class="key" data-char="!">!</div>
+          <div class="key" data-char="'">&#39;</div><div class="key" data-char='"'>&quot;</div>
+          <div class="key" data-char="+">+</div>
+        </div>
+        <div class="key-shift" id="shift-phone" style="background:#fff"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-phone"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+      </div>
+      <div class="keyboard-ctrl">
+        <div class="key-numbers">ABC</div>
+        <div class="key-space" id="space-phone">space</div>
+        <div class="key-return">return</div>
+        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW: Existing Patient ── -->
+  <div class="view" id="view-patient">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-scroll-full">
+      <div class="form-title-block">
+        <h2 class="form-title">Are you an existing patient with this provider?</h2>
+        <p class="form-subtitle">Existing patient means you've visited this provider before. Livez can only book appointments with providers you already see.</p>
+      </div>
+    </div>
+    <div class="patient-btns">
+      <button class="patient-btn" onclick="goBack()">No</button>
+      <button class="patient-btn" onclick="navigateTo('view-days')">Yes</button>
+    </div>
+  </div>
+
+  <!-- ── VIEW 9: Days ── -->
+  <div class="view" id="view-days">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="selection-scroll">
+      <h2 class="selection-title">Select your preferred appointment days</h2>
+      <p class="selection-subtitle">Select your preferred days to optimize your appointment scheduling.</p>
+      <div class="pill-group pill-group--any" id="day-pills-any">
+        <div class="pill" data-any="true">Any day</div>
+      </div>
+      <div class="pill-group" id="day-pills">
+        <div class="pill">Monday</div>
+        <div class="pill">Tuesday</div>
+        <div class="pill">Wednesday</div>
+        <div class="pill">Thursday</div>
+        <div class="pill">Friday</div>
+        <div class="pill">Saturday (limited availability)</div>
+      </div>
+    </div>
+    <button class="list-fab" onclick="navigateTo('view-hours')">
+      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+    </button>
+  </div>
+
+  <!-- ── VIEW 10: Hours ── -->
+  <div class="view" id="view-hours">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="selection-scroll">
+      <h2 class="selection-title">Select your preferred appointment times</h2>
+      <p class="selection-subtitle">Select your preferred hours to optimize your appointment scheduling.</p>
+      <div class="pill-group pill-group--any" id="hour-pills-any">
+        <div class="pill" data-any="true">Any time</div>
+      </div>
+      <div class="pill-group" id="hour-pills">
+        <div class="pill">Early morning 7am–9am</div>
+        <div class="pill">Morning 9am–11am</div>
+        <div class="pill">Mid day 11am–1pm</div>
+        <div class="pill">Afternoon 1pm–3pm</div>
+        <div class="pill">Late afternoon 3pm–5pm</div>
+      </div>
+    </div>
+    <button class="list-fab" style="bottom:22px" onclick="navigateTo('view-insurance-set')">
+      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+    </button>
+  </div>
+
+  <!-- ── VIEW 11: Insurance Set ── -->
+  <div class="view" id="view-insurance-set">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-scroll-full">
+      <div class="form-title-block">
+        <h2 class="form-title">Set your Health insurance plan information</h2>
+        <p class="form-subtitle">Your Health insurance data will be used to validate eligibility and in-network booking.</p>
+      </div>
+    </div>
+    <div class="ins-action-block">
+      <button class="ins-primary-btn" onclick="navigateTo('view-insurance-carrier')">Select your carrier manually</button>
+      <div class="ins-or-divider">
+        <div class="ins-or-line"></div>
+        <span class="ins-or-text">or</span>
+        <div class="ins-or-line"></div>
+      </div>
+      <div class="ins-scan-card" onclick="navigateTo('view-insurance-carrier')">
+        <div class="ins-scan-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 10V4M8 4L5.5 6.5M8 4L10.5 6.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 11V13C2 13.5523 2.44772 14 3 14H13C13.5523 14 14 13.5523 14 13V11" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="ins-scan-label">Scan or upload your insurance card</span>
+      </div>
+    </div>
+    <button class="ins-no-ins-link" onclick="navigateTo('view-confirm')">I don't have Health insurance</button>
+  </div>
+
+  <!-- ── VIEW 12: Insurance Carrier ── -->
+  <div class="view" id="view-insurance-carrier">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="selection-scroll">
+      <h2 class="selection-title">Select your Health insurance carrier</h2>
+      <div class="ins-pill-list">
+        <div class="pill" onclick="selectCarrier('Sun Life')">Sun Life</div>
+        <div class="pill" onclick="selectCarrier('Manulife')">Manulife</div>
+        <div class="pill" onclick="selectCarrier('Canada Life')">Canada Life</div>
+        <div class="pill" onclick="selectCarrier('Blue Cross')">Blue Cross</div>
+        <div class="pill" onclick="selectCarrier('Green Shield Canada')">Green Shield Canada</div>
+        <div class="pill" onclick="selectCarrier('Desjardins')">Desjardins</div>
+        <div class="pill" onclick="selectCarrier('Empire Life')">Empire Life</div>
+        <div class="pill" onclick="selectCarrier('iA Financial')">iA Financial</div>
+        <div class="pill" onclick="selectCarrier('Beneva')">Beneva</div>
+        <div class="pill" style="color:#0f9aff" onclick="navigateTo('view-confirm')">I don't have Health insurance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW 13: Insurance Plan ── -->
+  <div class="view" id="view-insurance-plan">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="selection-scroll">
+      <div class="form-title-block">
+        <h2 class="form-title" id="ins-plan-title">Select your Health plan type</h2>
+        <p class="form-subtitle">To match you with the best providers in your network, select your plan type.</p>
+      </div>
+      <div class="ins-pill-list" id="ins-plan-pill-list">
+        <div class="pill" onclick="selectPlan('PPO')">PPO plan</div>
+        <div class="pill" onclick="selectPlan('HMO')">HMO plan</div>
+        <div class="pill" onclick="selectPlan('EPO')">EPO plan</div>
+        <div class="pill" onclick="selectPlan('POS')">POS plan</div>
+        <div class="pill" onclick="selectPlan('Other')">Search my specific plan name</div>
+      </div>
+    </div>
+    <button class="skip-abs" style="bottom:56px" onclick="navigateTo('view-insurance-member-id')">Set it later</button>
+  </div>
+
+  <!-- ── VIEW 14: Insurance Member ID ── -->
+  <div class="view" id="view-insurance-member-id">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-scroll-full">
+      <div class="form-title-block">
+        <h2 class="form-title" id="ins-member-id-title">Set your Health insurance member ID</h2>
+        <p class="form-subtitle">Your insurance member ID is listed on the front of your insurance card, usually near your name.</p>
+      </div>
+      <div class="form-field" id="member-id-field">
+        <div class="form-field-text" id="member-id-display">
+          <span class="search-cursor"></span>
+          <span class="placeholder">Health insurance member ID</span>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+          <rect x="1" y="3.5" width="16" height="11" rx="2" stroke="#89959e" stroke-width="1.5"/>
+          <path d="M4.5 8h5M4.5 11h3" stroke="#89959e" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 6v5M9.5 8.5h5" stroke="#89959e" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div style="display:flex;justify-content:center;padding:24px 0 8px">
+        <img src="../../../design-system/assets/illustration-insurance-member-id.svg" alt="" style="width:200px;height:200px;display:block">
+      </div>
+    </div>
+    <button class="skip-abs" style="bottom:252px" onclick="navigateTo('view-insurance-review')">Set it later</button>
+    <button class="form-fab disabled" id="fab-member-id" style="bottom:198px" onclick="navigateTo('view-insurance-review')">
+      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+    </button>
+    <div class="keyboard" id="keyboard-member-id">
+      <div class="keyboard-keys">
+        <div class="key-row top">
+          <div class="key" data-char="q">q</div><div class="key" data-char="w">w</div>
+          <div class="key" data-char="e">e</div><div class="key" data-char="r">r</div>
+          <div class="key" data-char="t">t</div><div class="key" data-char="y">y</div>
+          <div class="key" data-char="u">u</div><div class="key" data-char="i">i</div>
+          <div class="key" data-char="o">o</div><div class="key" data-char="p">p</div>
+        </div>
+        <div class="key-row middle">
+          <div class="key" data-char="a">a</div><div class="key" data-char="s">s</div>
+          <div class="key" data-char="d">d</div><div class="key" data-char="f">f</div>
+          <div class="key" data-char="g">g</div><div class="key" data-char="h">h</div>
+          <div class="key" data-char="j">j</div><div class="key" data-char="k">k</div>
+          <div class="key" data-char="l">l</div>
+        </div>
+        <div class="key-row bottom">
+          <div class="key" data-char="z">z</div><div class="key" data-char="x">x</div>
+          <div class="key" data-char="c">c</div><div class="key" data-char="v">v</div>
+          <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
+          <div class="key" data-char="m">m</div>
+        </div>
+        <div class="key-shift" id="shift-member-id"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-member-id"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+      </div>
+      <div class="keyboard-ctrl">
+        <div class="key-numbers">123</div>
+        <div class="key-space" id="space-member-id">space</div>
+        <div class="key-return">return</div>
+        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW 15: Insurance Review ── -->
+  <div class="view" id="view-insurance-review">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="ins-review-scroll">
+      <div class="form-title-block">
+        <h2 class="form-title">Review your Health insurance plan information</h2>
+        <p class="form-subtitle">Please review, update or add your Health insurance plan to validate in-network booking.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:32px">
+        <div class="ins-card-row">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="ins-card-thumb">
+              <svg width="24" height="20" viewBox="0 0 24 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1.5" y="1.5" width="21" height="17" rx="2.5" stroke="#0f9aff" stroke-width="1.5"/>
+                <circle cx="8" cy="10" r="3" stroke="#0f9aff" stroke-width="1.5"/>
+                <path d="M15 8h5M15 12h3" stroke="#0f9aff" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="ins-card-info">
+              <span class="ins-card-title">Card's front side</span>
+              <span class="ins-card-sub">Scan or upload</span>
+            </div>
+          </div>
+          <svg width="7" height="13" viewBox="0 0 7 13" fill="none"><path d="M1 1L6 6.5L1 12" stroke="#bcc5c9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="ins-card-row">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="ins-card-thumb">
+              <svg width="24" height="20" viewBox="0 0 24 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1.5" y="1.5" width="21" height="17" rx="2.5" stroke="#0f9aff" stroke-width="1.5"/>
+                <circle cx="8" cy="10" r="3" stroke="#0f9aff" stroke-width="1.5"/>
+                <path d="M15 8h5M15 12h3" stroke="#0f9aff" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="ins-card-info">
+              <span class="ins-card-title">Card's back side</span>
+              <span class="ins-card-sub">Scan or upload</span>
+            </div>
+          </div>
+          <svg width="7" height="13" viewBox="0 0 7 13" fill="none"><path d="M1 1L6 6.5L1 12" stroke="#bcc5c9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="ins-info-row" style="margin-bottom:32px">
+        <div class="ins-info-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 2C5.58 2 2 5.58 2 10s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 3a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm0 10c-2 0-3.77-1.02-4.8-2.57C5.22 11 7.53 10 10 10s4.78 1 4.8 2.43C13.77 13.98 12 15 10 15z" fill="#636c74"/>
+          </svg>
+        </div>
+        <div class="ins-info-body">
+          <div class="ins-info-header">
+            <span class="ins-info-title">Health insurance</span>
+            <button class="ins-info-edit" onclick="navigateTo('view-insurance-carrier')">Edit</button>
+          </div>
+          <span class="ins-info-value" id="ins-review-carrier-value">Sun Life — PPO</span>
+        </div>
+      </div>
+      <div class="ins-info-row">
+        <div class="ins-info-icon">
+          <svg width="20" height="16" viewBox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="1" width="18" height="14" rx="2.5" stroke="#636c74" stroke-width="1.5"/>
+            <path d="M4 6h5M4 10h3M12 4v8M9.5 8h5" stroke="#636c74" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="ins-info-body" style="flex-direction:row;align-items:center;justify-content:space-between">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span class="ins-info-title">Member ID</span>
+            <span class="ins-info-value">Missing</span>
+          </div>
+          <button class="ins-add-btn" onclick="navigateTo('view-insurance-member-id')">Add</button>
+        </div>
+      </div>
+    </div>
+    <button class="form-fab disabled" style="bottom:12px" onclick="navigateTo('view-confirm')">
+      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+    </button>
+  </div>
+
+  <!-- ── VIEW 16: Booking Confirm ── -->
+  <div class="view" id="view-confirm">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <div style="flex:1"></div>
+        <div class="page-nav-right-group">
+          <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
+          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="confirm-scroll">
+      <div class="form-title-block">
+        <h2 class="form-title">Review your booking request</h2>
+        <p class="form-subtitle">Livez's concierge will schedule the appointment for you, with details sent to your inbox. Contact us anytime to make changes.</p>
+      </div>
+      <div style="margin-bottom:24px">
+        <div class="confirm-section-title">Your appointment</div>
+        <div class="confirm-row">
+          <span class="confirm-row-label">For</span>
+          <span class="confirm-row-value">Screenings and referrals.</span>
+        </div>
+        <div class="confirm-divider"></div>
+        <div class="confirm-row">
+          <span class="confirm-row-label">Provider</span>
+          <span class="confirm-row-value" id="confirm-provider">—</span>
+        </div>
+        <div class="confirm-divider"></div>
+        <div class="confirm-row">
+          <span class="confirm-row-label">Preferred Days</span>
+          <span class="confirm-row-value" id="confirm-days">Any day.</span>
+        </div>
+        <div class="confirm-divider"></div>
+        <div class="confirm-row">
+          <span class="confirm-row-label">Preferred Hours</span>
+          <span class="confirm-row-value" id="confirm-hours">Any time.</span>
+        </div>
+        <div class="confirm-divider"></div>
+      </div>
+      <div>
+        <div class="confirm-comment-label">Special request</div>
+        <input class="confirm-comment-field" placeholder="I'm available at... you should know that...">
+      </div>
+    </div>
+    <button class="confirm-slide-btn" onclick="navigateTo('view-booked')">
+      <svg width="10" height="17" viewBox="0 0 10 17" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <path d="M2 1.5L8.5 8.5L2 15.5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="confirm-slide-btn-text">Slide to confirm</span>
+    </button>
+  </div>
+
+  <!-- ── VIEW 17: Booked confirmation ── -->
+  <div class="view" id="view-booked">
+    <div class="page-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      </div>
+      <div class="page-nav">
+        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <span class="page-nav-title"></span>
+        <div class="page-nav-right"></div>
+      </div>
+    </div>
+    <div style="position:absolute;top:88px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;gap:16px;text-align:center">
+      <div style="width:72px;height:72px;background:#ecf7ff;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:36px">✓</div>
+      <h2 style="font-size:24px;font-weight:600;line-height:28px;color:#202325;letter-spacing:-0.24px">We'll handle the rest</h2>
+      <p style="font-size:16px;font-weight:500;line-height:24px;color:#636c74">Your preferences are saved. We'll book the best available slot and let you know.</p>
+    </div>
+  </div>
+
+</div>
+<script>
+  // ── State ──
+  let selectedCarrier = '';
+  let selectedPlan = '';
+  let memberId = '';
+
+  let query = '';
+  let caps = true;
+  let providerName = '';
+  let addressQuery = '';
+  let providerPhone = '';
+  let selectedAddress = '';
+  let navStack = [];
+
+  const ICON_A = '../../../design-system/assets/provider-icon-male.svg';
+  const ICON_B = '../../../design-system/assets/provider-icon-female.svg';
+  const ICON_C = '../../../design-system/assets/provider-icon-female-teal.svg';
+  const ICON_ADD = '../../../design-system/assets/icon-add-provider.svg';
+  const ICON_PIN = '../../../design-system/assets/icon-location-pin.svg';
+  const ICON_LOC = '../../../design-system/assets/icon-current-location.svg';
+
+  const ICON_PERSON_SVG = `<svg viewBox="0 0 26 28.4619" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><path d="M13 15.9619C18.4906 15.9619 23 19.5918 23 23.9619V25.4619H24.5C25.3284 25.4619 26 24.7903 26 23.9619C26 17.3225 19.4602 12.9619 13 12.9619C6.54395 12.9621 0 17.3044 0 23.9619C0 24.7903 0.671573 25.4619 1.5 25.4619H3V23.9619C3 19.577 7.50937 15.962 13 15.9619ZM18.5391 7.03809C18.5391 10.0967 16.0587 12.577 12.9999 12.5771C9.94157 12.577 7.46191 10.097 7.46191 7.03809C7.46191 3.98253 9.2843 1.94531 13 1.94531C16.7154 1.94531 18.5391 3.98237 18.5391 7.03809ZM13 0C8.28465 0 4.46191 3.07284 4.46191 7.03809C4.46191 11.0034 8.2843 14.0769 12.9999 14.0771C17.7154 14.0769 21.5391 11.0037 21.5391 7.03809C21.5387 3.07257 17.7151 0 13 0Z" fill="#BCC5C9"/></svg>`;
+
+  const addProviderBlock = `
+    <div class="add-provider-card" onclick="navigateTo('view-add-name')">
+      <div class="add-provider-icon">${ICON_PERSON_SVG}</div>
+      <div class="add-provider-info">
+        <p class="add-provider-title">Add your provider</p>
+        <p class="add-provider-desc">If your provider or clinic isn't listed, add them here.</p>
+      </div>
+    </div>`;
+
+  const ADDRESS_RESULTS = [
+    { name: '120 King St W',     secondary: 'Toronto, ON M5H 3T9' },
+    { name: '310 Front St W',    secondary: 'Toronto, ON M5V 3B5' },
+    { name: '790 Bay St',        secondary: 'Toronto, ON M5G 1N8' },
+    { name: '206 Bloor St W',    secondary: 'Toronto, ON M5S 1T8' },
+    { name: '415 Yonge St',      secondary: 'Toronto, ON M4Y 1X5' },
+    { name: '480 University Ave',secondary: 'Toronto, ON M5G 1V2' },
+    { name: '620 University Ave',secondary: 'Toronto, ON M5G 2C1' },
+    { name: '111 Elizabeth St',  secondary: 'Toronto, ON M5G 1P7' },
+  ];
+
+  const PROVIDERS = [
+    // A
+    { name: 'Dr. Aaron Miller',       specialty: 'Family Medicine',        address: '120 King St W, Toronto, ON M5H 3T9',           distance: '0.8 km',  icon: ICON_A },
+    { name: 'Dr. Adam Marshall',      specialty: 'General Practice',       address: '310 Front St W, Toronto, ON M5V 3B5',          distance: '1.1 km',  icon: ICON_B },
+    { name: 'Dr. Alan Brooks',        specialty: 'General Practice',       address: '790 Bay St, Toronto, ON M5G 1N8',              distance: '1.5 km',  icon: ICON_C },
+    { name: 'Dr. Alice Brown',        specialty: 'Internal Medicine',      address: '3500 Bloor St W, Toronto, ON M8X 2X3',         distance: '1.2 km',  icon: ICON_A },
+    { name: 'Dr. Amanda Nguyen',      specialty: 'Preventive Medicine',    address: '4789 Yonge St, North York, ON M2N 0A2',        distance: '5.3 km',  icon: ICON_B },
+    { name: 'Dr. Andrew Collins',     specialty: 'Family Medicine',        address: '150 Eglinton Ave E, Toronto, ON M4P 1E8',      distance: '2.4 km',  icon: ICON_C },
+    // B
+    { name: 'Dr. Barbara Wilson',     specialty: 'Preventive Medicine',    address: '2075 Bayview Ave, Toronto, ON M4N 3M5',        distance: '2.1 km',  icon: ICON_A },
+    { name: 'Dr. Benjamin Ross',      specialty: 'Internal Medicine',      address: '620 University Ave, Toronto, ON M5G 2C1',      distance: '0.4 km',  icon: ICON_B },
+    { name: 'Dr. Blake Thomson',      specialty: 'Family Medicine',        address: '4001 Leslie St, North York, ON M2K 1E1',       distance: '3.4 km',  icon: ICON_C },
+    { name: 'Dr. Brenda Nguyen',      specialty: 'General Practice',       address: '3600 Rutherford Rd, Vaughan, ON L4H 3T8',      distance: '8.6 km',  icon: ICON_A },
+    // C
+    { name: 'Dr. Carlos Martinez',    specialty: 'Internal Medicine',      address: '60 Murray St, Toronto, ON M5T 3L7',            distance: '0.6 km',  icon: ICON_C },
+    { name: 'Dr. Catherine Moore',    specialty: 'General Practice',       address: '206 Bloor St W, Toronto, ON M5S 1T8',          distance: '1.0 km',  icon: ICON_A },
+    { name: 'Dr. Charles Bennett',    specialty: 'Family Medicine',        address: '1011 Broadview Ave, Toronto, ON M4K 2B5',      distance: '3.7 km',  icon: ICON_B },
+    { name: 'Dr. Christine Patel',    specialty: 'Preventive Care',        address: '2700 Lawrence Ave E, Scarborough, ON M1P 2S5', distance: '9.1 km',  icon: ICON_C },
+    { name: 'Dr. Cynthia Carter',     specialty: 'Family Medicine',        address: '3300 Dufferin St, North York, ON M6A 2T4',     distance: '5.2 km',  icon: ICON_A },
+    // D
+    { name: 'Dr. Daniel Taylor',      specialty: 'General Practice',       address: '340 College St, Toronto, ON M5T 3A9',          distance: '1.3 km',  icon: ICON_B },
+    { name: 'Dr. David Harris',       specialty: 'Preventive Care',        address: '1 Yonge St, Toronto, ON M5E 1E5',              distance: '0.9 km',  icon: ICON_C },
+    { name: 'Dr. Deborah Singh',      specialty: 'Internal Medicine',      address: '2200 Islington Ave, Etobicoke, ON M9P 3S6',    distance: '7.4 km',  icon: ICON_A },
+    { name: 'Dr. Diana Clarke',       specialty: 'Family Medicine',        address: '700 Lawrence Ave W, North York, ON M6A 3B4',   distance: '4.2 km',  icon: ICON_B },
+    { name: 'Dr. Dylan Park',         specialty: 'General Practice',       address: '1280 Finch Ave W, North York, ON M3J 3K6',     distance: '6.8 km',  icon: ICON_C },
+    // E
+    { name: 'Dr. Elena Vasquez',      specialty: 'Preventive Medicine',    address: '400 McCowan Rd, Scarborough, ON M1J 1J6',      distance: '10.3 km', icon: ICON_A },
+    { name: 'Dr. Emily Phillips',     specialty: 'Internal Medicine',      address: '101 Queensway W, Mississauga, ON L5B 2P7',     distance: '5.1 km',  icon: ICON_B },
+    { name: 'Dr. Eric Patterson',     specialty: 'Family Medicine',        address: '2425 Eglinton Ave W, Toronto, ON M6M 1S7',     distance: '4.7 km',  icon: ICON_C },
+    { name: 'Dr. Ethan Brooks',       specialty: 'General Practice',       address: '505 Consumers Rd, North York, ON M2J 4V8',     distance: '7.0 km',  icon: ICON_A },
+    { name: 'Dr. Eva Lindqvist',      specialty: 'Family Medicine',        address: '3850 Sheppard Ave E, Scarborough, ON M1T 3L6', distance: '11.5 km', icon: ICON_B },
+    // F
+    { name: 'Dr. Fiona Bell',         specialty: 'Preventive Medicine',    address: '2100 Finch Ave W, North York, ON M3N 1M3',     distance: '6.3 km',  icon: ICON_C },
+    { name: 'Dr. Frank Johnson',      specialty: 'General Practice',       address: '55 Queen St E, Toronto, ON M5C 1R6',           distance: '0.7 km',  icon: ICON_A },
+    { name: 'Dr. Frederick Chan',     specialty: 'Internal Medicine',      address: '3080 Yonge St, Toronto, ON M4N 2K5',           distance: '4.9 km',  icon: ICON_B },
+    // G
+    { name: 'Dr. George Anderson',    specialty: 'Family Medicine',        address: '150 Dunn Ave, Toronto, ON M6K 2R9',            distance: '2.8 km',  icon: ICON_C },
+    { name: 'Dr. Gloria Fernandez',   specialty: 'General Practice',       address: '1401 Wilson Ave, North York, ON M3M 1J8',      distance: '6.5 km',  icon: ICON_A },
+    { name: 'Dr. Grace Kim',          specialty: 'Internal Medicine',      address: '3030 Lawrence Ave E, Scarborough, ON M1P 2V3', distance: '8.5 km',  icon: ICON_B },
+    // H
+    { name: 'Dr. Hannah Davis',       specialty: 'Family Medicine',        address: '4040 Dixie Rd, Mississauga, ON L4W 1M4',       distance: '9.2 km',  icon: ICON_C },
+    { name: 'Dr. Helen Murray',       specialty: 'Preventive Care',        address: '4646 Dufferin St, North York, ON M3H 5S4',     distance: '7.9 km',  icon: ICON_A },
+    { name: 'Dr. Henry Martin',       specialty: 'General Practice',       address: '180 Dundas St W, Toronto, ON M5G 1Z8',         distance: '0.5 km',  icon: ICON_B },
+    { name: 'Dr. Holly Richardson',   specialty: 'Internal Medicine',      address: '2901 Bayview Ave, North York, ON M2K 1E6',     distance: '5.7 km',  icon: ICON_C },
+    // I–J
+    { name: 'Dr. Isabel Hernandez',   specialty: 'Preventive Care',        address: '2777 Keele St, North York, ON M3M 2H6',        distance: '5.9 km',  icon: ICON_A },
+    { name: 'Dr. James Walker',       specialty: 'Internal Medicine',      address: '800 Commissioners Rd E, London, ON N6A 5W9',   distance: '2.2 km',  icon: ICON_B },
+    { name: 'Dr. Jennifer White',     specialty: 'Family Medicine',        address: '25 Roncesvalles Ave, Toronto, ON M6R 3B2',     distance: '3.1 km',  icon: ICON_C },
+    { name: 'Dr. Jessica Okafor',     specialty: 'General Practice',       address: '2065 Finch Ave W, North York, ON M3N 2V7',     distance: '6.1 km',  icon: ICON_A },
+    { name: 'Dr. John Williams',      specialty: 'General Practice',       address: '415 Yonge St, Toronto, ON M4Y 1X5',            distance: '0.4 km',  icon: ICON_B },
+    { name: 'Dr. Jonathan Reed',      specialty: 'Preventive Medicine',    address: '3901 Hwy 7, Vaughan, ON L4L 8L5',              distance: '9.8 km',  icon: ICON_C },
+    // K
+    { name: 'Dr. Karen Thompson',     specialty: 'Preventive Medicine',    address: '1920 Ellesmere Rd, Scarborough, ON M1H 2V6',   distance: '11.2 km', icon: ICON_A },
+    { name: 'Dr. Kevin King',         specialty: 'Family Medicine',        address: '3250 Lawrence Ave E, Scarborough, ON M1H 1A7', distance: '10.4 km', icon: ICON_B },
+    // L
+    { name: 'Dr. Laura Scott',        specialty: 'Internal Medicine',      address: '600 Sherbourne St, Toronto, ON M4X 1W4',       distance: '1.8 km',  icon: ICON_C },
+    { name: 'Dr. Lewis Green',        specialty: 'General Practice',       address: '1200 Wilson Ave, North York, ON M3M 1H4',      distance: '6.0 km',  icon: ICON_A },
+    { name: 'Dr. Linda Robinson',     specialty: 'Family Medicine',        address: '2330 Kennedy Rd, Scarborough, ON M1T 3H5',     distance: '9.8 km',  icon: ICON_B },
+    { name: 'Dr. Lisa Yamamoto',      specialty: 'Preventive Care',        address: '3100 Steeles Ave W, Vaughan, ON L4K 5X4',      distance: '8.2 km',  icon: ICON_C },
+    // M
+    { name: 'Dr. Maria Sanchez',      specialty: 'Internal Medicine',      address: '3040 Finch Ave E, Scarborough, ON M1W 2T4',    distance: '10.1 km', icon: ICON_A },
+    { name: 'Dr. Mark Lewis',         specialty: 'Preventive Care',        address: '190 Sherway Dr, Etobicoke, ON M9C 1A3',        distance: '7.3 km',  icon: ICON_B },
+    { name: 'Dr. Martin Clarke',      specialty: 'Family Medicine',        address: '890 Lawrence Ave W, Toronto, ON M6B 4A5',      distance: '4.4 km',  icon: ICON_C },
+    { name: 'Dr. Matthew Brown',      specialty: 'General Practice',       address: '1 St. Clair Ave E, Toronto, ON M4T 2V7',       distance: '2.0 km',  icon: ICON_A },
+    { name: 'Dr. Michael Mitchell',   specialty: 'Family Medicine',        address: '234 Eglinton Ave E, Toronto, ON M4P 1K5',      distance: '2.6 km',  icon: ICON_B },
+    { name: 'Dr. Michelle Tremblay',  specialty: 'Preventive Medicine',    address: '5100 Yonge St, North York, ON M2N 5V7',        distance: '6.4 km',  icon: ICON_C },
+    { name: 'Dr. Monica Adeyemi',     specialty: 'General Practice',       address: '2300 Midland Ave, Scarborough, ON M1S 1P7',    distance: '10.9 km', icon: ICON_A },
+    // N
+    { name: 'Dr. Nancy Nelson',       specialty: 'General Practice',       address: '480 University Ave, Toronto, ON M5G 1V2',      distance: '0.3 km',  icon: ICON_B },
+    { name: 'Dr. Nathan Turner',      specialty: 'Preventive Medicine',    address: '3001 Danforth Ave, Scarborough, ON M1L 1B4',   distance: '7.8 km',  icon: ICON_C },
+    { name: 'Dr. Nicole Beaumont',    specialty: 'Family Medicine',        address: '1600 Steeles Ave E, Brampton, ON L6T 1A4',     distance: '12.1 km', icon: ICON_A },
+    // O–P
+    { name: 'Dr. Olivia Parker',      specialty: 'Family Medicine',        address: '1 Bloor St E, Toronto, ON M4W 1A9',            distance: '1.1 km',  icon: ICON_B },
+    { name: 'Dr. Patrick Allen',      specialty: 'Internal Medicine',      address: '755 Danforth Ave, Toronto, ON M4J 1L4',        distance: '4.5 km',  icon: ICON_C },
+    { name: 'Dr. Paula Morrison',     specialty: 'General Practice',       address: '3401 Sheppard Ave E, Scarborough, ON M2J 4Y5', distance: '8.4 km',  icon: ICON_A },
+    { name: 'Dr. Peter Young',        specialty: 'General Practice',       address: '1221 Wilson Ave, North York, ON M3M 1J5',      distance: '6.2 km',  icon: ICON_B },
+    { name: 'Dr. Philip Chen',        specialty: 'Preventive Care',        address: '4190 Finch Ave E, Scarborough, ON M1S 4P4',    distance: '10.8 km', icon: ICON_C },
+    // R
+    { name: 'Dr. Rachel Hall',        specialty: 'Family Medicine',        address: '5 Park Home Ave, North York, ON M2N 6L4',      distance: '5.4 km',  icon: ICON_A },
+    { name: 'Dr. Rebecca Flynn',      specialty: 'Preventive Medicine',    address: '695 Markham Rd, Scarborough, ON M1H 2A5',      distance: '11.0 km', icon: ICON_B },
+    { name: 'Dr. Robert Adams',       specialty: 'Preventive Care',        address: '111 Elizabeth St, Toronto, ON M5G 1P7',        distance: '0.2 km',  icon: ICON_C },
+    { name: 'Dr. Ryan Kowalski',      specialty: 'Internal Medicine',      address: '2901 Eglinton Ave E, Scarborough, ON M1J 2E2', distance: '9.6 km',  icon: ICON_A },
+    // S
+    { name: 'Dr. Samuel Baker',       specialty: 'Family Medicine',        address: '1 Fairview Mall Dr, North York, ON M2J 4T1',   distance: '8.0 km',  icon: ICON_B },
+    { name: 'Dr. Sarah Campbell',     specialty: 'Internal Medicine',      address: '4430 Bathurst St, North York, ON M3H 3S3',     distance: '7.1 km',  icon: ICON_C },
+    { name: 'Dr. Scott Henderson',    specialty: 'General Practice',       address: '3030 Kingston Rd, Scarborough, ON M1M 1P1',    distance: '10.5 km', icon: ICON_A },
+    { name: 'Dr. Sophie Lavoie',      specialty: 'Preventive Medicine',    address: '1900 Eglinton Ave W, Toronto, ON M6E 2J5',     distance: '4.1 km',  icon: ICON_B },
+    { name: 'Dr. Susan Evans',        specialty: 'General Practice',       address: '3250 Sheppard Ave E, Scarborough, ON M1T 3K1', distance: '9.5 km',  icon: ICON_C },
+    // T
+    { name: 'Dr. Thomas Collins',     specialty: 'Preventive Medicine',    address: '500 Dawes Rd, Toronto, ON M4B 2G3',            distance: '5.6 km',  icon: ICON_A },
+    { name: 'Dr. Tina Edwards',       specialty: 'Internal Medicine',      address: '2260 Sheppard Ave W, North York, ON M3M 1W2',  distance: '7.5 km',  icon: ICON_B },
+    { name: 'Dr. Tracy Osei',         specialty: 'Family Medicine',        address: '1550 Kingston Rd, Toronto, ON M1N 1R9',        distance: '6.7 km',  icon: ICON_C },
+    // V–W
+    { name: 'Dr. Vanessa Morris',     specialty: 'General Practice',       address: '1 Dundas St W, Toronto, ON M5G 1Z3',           distance: '0.6 km',  icon: ICON_A },
+    { name: 'Dr. Victor Perez',       specialty: 'Family Medicine',        address: '89 Queensway E, Mississauga, ON L5A 1W7',      distance: '6.8 km',  icon: ICON_B },
+    { name: 'Dr. Walter Rogers',      specialty: 'Preventive Care',        address: '3485 Lawrence Ave E, Scarborough, ON M1H 1B2', distance: '11.8 km', icon: ICON_C },
+    { name: 'Dr. Wendy Stewart',      specialty: 'Family Medicine',        address: '2400 Dufferin St, Toronto, ON M6E 3S8',        distance: '3.9 km',  icon: ICON_A },
+    { name: 'Dr. William Foster',     specialty: 'Internal Medicine',      address: '2200 Jane St, North York, ON M3M 1A4',         distance: '6.9 km',  icon: ICON_B },
+    { name: 'Dr. Winston Okonkwo',    specialty: 'General Practice',       address: '3750 Victoria Park Ave, Scarborough, ON M1W 3P5', distance: '9.3 km', icon: ICON_C },
+  ];
+
+  // ── DOM refs ──
+  const viewTyping  = document.getElementById('view-typing');
+  const viewResults = document.getElementById('view-results');
+  const displayTyping   = document.getElementById('display-typing');
+  const placeholderEl   = document.getElementById('placeholder-typing');
+  const displayResults  = document.getElementById('text-results');
+  const clearBtnTyping  = document.getElementById('clear-btn-typing');
+  const providerList    = document.getElementById('provider-list');
+
+  // ── Navigation ──
+  function activeViewId() {
+    const v = document.querySelector('.view.active');
+    return v ? v.id : null;
+  }
+
+  function navigateTo(id) {
+    const cur = document.querySelector('.view.active');
+    if (cur) { navStack.push(cur.id); cur.classList.remove('active'); }
+    const next = document.getElementById(id);
+    if (next) next.classList.add('active');
+    caps = true; updateCapsUI();
+    if (id === 'view-add-address-search-typing') updateAddressSearch();
+    if (id === 'view-confirm') updateConfirmView();
+  }
+
+  const CARRIER_PLANS = {
+    'Sun Life':           ['FlexCare Basic', 'FlexCare Plus', 'FlexCare Complete', 'Group Benefits'],
+    'Manulife':           ['Flexcare Basic', 'Flexcare Enhanced', 'Flexcare Complete', 'GroupSeniors'],
+    'Canada Life':        ['Freedom to Choose Health', 'Freedom to Choose Enhanced', 'Group Plan'],
+    'Blue Cross':         ['Essential', 'Enhanced', 'Premium', 'Travel Health'],
+    'Green Shield Canada':['Designed Benefits Basic', 'Designed Benefits Plus', 'Designed Benefits Premium', 'Drug Only'],
+    'Desjardins':         ['Standard', 'Enhanced', 'Prestige', 'Group Plan'],
+    'Empire Life':        ['Solutions+ Basic', 'Solutions+ Enhanced', 'Solutions+ Comprehensive'],
+    'iA Financial':       ['Individual Plan', 'Group Plan', 'Enhanced Group'],
+    'Beneva':             ['Standard', 'Enhanced', 'Comprehensive'],
+  };
+
+  function selectCarrier(name) {
+    selectedCarrier = name;
+    const titleEl = document.getElementById('ins-plan-title');
+    if (titleEl) titleEl.textContent = 'Select your ' + name + ' plan type';
+    const pillList = document.getElementById('ins-plan-pill-list');
+    if (pillList) {
+      const plans = CARRIER_PLANS[name] || [];
+      pillList.innerHTML = plans.map(p =>
+        `<div class="pill" onclick="selectPlan('${p.replace(/'/g, "\\'")}')">${p}</div>`
+      ).join('') +
+        `<div class="pill" onclick="selectPlan('Other')">Search my specific plan name</div>`;
+    }
+    navigateTo('view-insurance-plan');
+  }
+
+  function selectPlan(name) {
+    selectedPlan = name;
+    const titleEl = document.getElementById('ins-member-id-title');
+    if (titleEl) titleEl.textContent = 'Set your ' + (selectedCarrier || 'Health') + ' Health insurance member ID';
+    const reviewVal = document.getElementById('ins-review-carrier-value');
+    if (reviewVal) reviewVal.textContent = (selectedCarrier || 'Health') + ' — ' + name;
+    navigateTo('view-insurance-member-id');
+  }
+
+  function updateConfirmView() {
+    const providerEl = document.getElementById('confirm-provider');
+    if (providerEl) providerEl.textContent = providerName ? providerName + '.' : '—';
+
+    const anyDay = document.querySelector('#day-pills-any .pill.selected');
+    const dayPills = Array.from(document.querySelectorAll('#day-pills .pill.selected')).map(p => p.textContent.trim());
+    const daysEl = document.getElementById('confirm-days');
+    if (daysEl) daysEl.textContent = anyDay ? 'Any day.' : (dayPills.length ? dayPills.join(', ') + '.' : 'Any day.');
+
+    const anyTime = document.querySelector('#hour-pills-any .pill.selected');
+    const hourPills = Array.from(document.querySelectorAll('#hour-pills .pill.selected')).map(p => p.textContent.trim());
+    const hoursEl = document.getElementById('confirm-hours');
+    if (hoursEl) hoursEl.textContent = anyTime ? 'Any time.' : (hourPills.length ? hourPills.join(', ') + '.' : 'Any time.');
+  }
+
+  function cancelToSearch() {
+    const cur = document.querySelector('.view.active');
+    if (cur) cur.classList.remove('active');
+    navStack = [];
+    query = ''; providerName = ''; addressQuery = ''; providerPhone = ''; memberId = '';
+    selectedCarrier = ''; selectedPlan = '';
+    caps = true; updateCapsUI();
+    viewTyping.classList.add('active');
+    update();
+  }
+
+  function goBack() {
+    if (navStack.length === 0) return;
+    const cur = document.querySelector('.view.active');
+    if (cur) cur.classList.remove('active');
+    const prev = navStack.pop();
+    const el = document.getElementById(prev);
+    if (el) el.classList.add('active');
+    caps = true; updateCapsUI();
+  }
+
+  // ── Keyboard setup (all views) ──
+  document.querySelectorAll('.key[data-char]').forEach(key => {
+    key.addEventListener('mousedown', e => {
+      e.preventDefault();
+      const char = key.dataset.char;
+      const vid = activeViewId();
+      // For search views, auto-downcase after first capital
+      let letter;
+      if (vid === 'view-typing' || vid === 'view-results') {
+        letter = caps ? char.toUpperCase() : char;
+        if (caps && query.length > 0) caps = false;
+      } else {
+        letter = caps ? char.toUpperCase() : char;
+      }
+      typeChar(letter);
+      updateCapsUI();
+    });
+  });
+
+  document.querySelectorAll('[id^="shift-"]').forEach(btn => {
+    btn.addEventListener('mousedown', e => {
+      e.preventDefault();
+      caps = !caps;
+      updateCapsUI();
+    });
+  });
+
+  document.querySelectorAll('[id^="delete-"]').forEach(btn => {
+    btn.addEventListener('mousedown', e => {
+      e.preventDefault();
+      deleteChar();
+    });
+  });
+
+  document.querySelectorAll('[id^="space-"]').forEach(btn => {
+    btn.addEventListener('mousedown', e => {
+      e.preventDefault();
+      typeChar(' ');
+    });
+  });
+
+  function updateCapsUI() {
+    document.querySelectorAll('[id^="shift-"]').forEach(btn => {
+      btn.classList.toggle('caps', caps);
+    });
+    document.querySelectorAll('.key[data-char]').forEach(key => {
+      key.textContent = caps ? key.dataset.char.toUpperCase() : key.dataset.char;
+    });
+  }
+
+  function typeChar(char) {
+    const vid = activeViewId();
+    if (char === ' ') { caps = true; updateCapsUI(); }
+    if (vid === 'view-typing' || vid === 'view-results') {
+      query += char;
+      update();
+    } else if (vid === 'view-add-name') {
+      providerName += char;
+      if (caps && providerName.length > 1) caps = false;
+      updateCapsUI();
+      updateNameField();
+    } else if (vid === 'view-add-address-search-empty') {
+      addressQuery += char;
+      navigateTo('view-add-address-search-typing');
+    } else if (vid === 'view-add-address-search-typing') {
+      addressQuery += char;
+      updateAddressSearch();
+    } else if (vid === 'view-add-phone') {
+      providerPhone += char;
+      updatePhoneField();
+    } else if (vid === 'view-insurance-member-id') {
+      memberId += char;
+      updateMemberIdField();
+    }
+  }
+
+  function deleteChar() {
+    const vid = activeViewId();
+    if (vid === 'view-typing' || vid === 'view-results') {
+      query = query.slice(0, -1);
+      if (query.length === 0) { caps = true; updateCapsUI(); }
+      update();
+    } else if (vid === 'view-add-name') {
+      providerName = providerName.slice(0, -1);
+      if (providerName.length === 0) { caps = true; updateCapsUI(); }
+      updateNameField();
+    } else if (vid === 'view-add-address-search-typing') {
+      addressQuery = addressQuery.slice(0, -1);
+      if (addressQuery.length === 0) {
+        goBack(); // back to search-empty
+      } else {
+        updateAddressSearch();
+      }
+    } else if (vid === 'view-add-phone') {
+      providerPhone = providerPhone.slice(0, -1);
+      updatePhoneField();
+    } else if (vid === 'view-insurance-member-id') {
+      memberId = memberId.slice(0, -1);
+      updateMemberIdField();
+    }
+  }
+
+  function updateMemberIdField() {
+    const el = document.getElementById('member-id-display');
+    const fab = document.getElementById('fab-member-id');
+    if (!el) return;
+    if (memberId.length === 0) {
+      el.innerHTML = '<span class="search-cursor"></span><span class="placeholder">Health insurance member ID</span>';
+    } else {
+      el.innerHTML = `<span>${escHtml(memberId)}</span><span class="search-cursor"></span>`;
+    }
+    if (fab) fab.classList.toggle('disabled', memberId.length === 0);
+  }
+
+  function handleClear(e) {
+    e.preventDefault();
+    query = '';
+    caps = true;
+    updateCapsUI();
+    update();
+  }
+
+  function handleCancel(e) {
+    e.preventDefault();
+    query = '';
+    caps = true;
+    updateCapsUI();
+    navStack = [];
+    update();
+  }
+
+  function clearAddressQuery(e) {
+    e.preventDefault();
+    addressQuery = '';
+    caps = true;
+    updateCapsUI();
+    goBack(); // back to search-empty
+  }
+
+  // ── Name field ──
+  function updateNameField() {
+    const el = document.getElementById('name-display');
+    const fab = document.getElementById('fab-add-name');
+    if (!el) return;
+    if (providerName.length === 0) {
+      el.innerHTML = '<span class="placeholder">Type provider or facility name</span>';
+      if (fab) fab.classList.add('disabled');
+    } else {
+      el.innerHTML = `<span>${escHtml(providerName)}</span>`;
+      if (fab) fab.classList.remove('disabled');
+    }
+  }
+
+  // ── Phone field ──
+  function updatePhoneField() {
+    const el = document.getElementById('phone-display');
+    if (!el) return;
+    if (providerPhone.length === 0) {
+      el.innerHTML = '<span class="search-cursor"></span><span class="placeholder">Phone number</span>';
+    } else {
+      el.innerHTML = `<span>${escHtml(providerPhone)}</span><span class="search-cursor"></span>`;
+    }
+  }
+
+  // ── Address search ──
+  function updateAddressSearch() {
+    const textEl = document.getElementById('addr-text-typing');
+    if (textEl) textEl.textContent = addressQuery;
+    const list = document.getElementById('addr-results-list');
+    if (!list) return;
+    const q = addressQuery.toLowerCase();
+    const matches = ADDRESS_RESULTS.filter(a =>
+      a.name.toLowerCase().includes(q) || a.secondary.toLowerCase().includes(q)
+    );
+    const rows = matches.map(a => `
+      <div class="addr-result" onclick="selectAddress('${escHtml(a.name)}, ${escHtml(a.secondary)}')">
+        <div class="addr-result-icon"><img src="${ICON_PIN}" alt=""></div>
+        <div class="addr-result-text">
+          <p class="addr-result-name">${escHtml(a.name)}</p>
+          <p class="addr-result-secondary">${escHtml(a.secondary)}</p>
+        </div>
+      </div>`).join('');
+    list.innerHTML = `
+      <div class="addr-current-location" onclick="selectAddress('Current location')">
+        <div class="addr-current-location-icon"><img src="${ICON_LOC}" alt=""></div>
+        <span class="addr-current-location-text">Current location</span>
+      </div>
+      ${rows || '<p style="padding:24px 0;text-align:center;font-size:15px;font-weight:500;color:#89959e">No results found</p>'}`;
+  }
+
+  function selectAddress(addr) {
+    selectedAddress = addr;
+    const preview = document.getElementById('address-preview-text');
+    if (preview) { preview.textContent = addr; preview.classList.remove('placeholder'); }
+    addressQuery = '';
+    // go back past the search views to view-add-address, then forward to phone
+    while (navStack.length && navStack[navStack.length - 1] !== 'view-add-address') navStack.pop();
+    const cur = document.querySelector('.view.active');
+    if (cur) cur.classList.remove('active');
+    navStack.push('view-add-address');
+    const phone = document.getElementById('view-add-phone');
+    if (phone) phone.classList.add('active');
+  }
+
+  function update() {
+    // Update typing view display
+    if (query.length === 0) {
+      displayTyping.innerHTML = '<span class="search-cursor"></span><span class="placeholder" id="placeholder-typing">Search provider</span>';
+    } else {
+      displayTyping.innerHTML = `<span>${escHtml(query)}</span><span class="search-cursor"></span>`;
+    }
+    clearBtnTyping.classList.toggle('visible', query.length > 0);
+
+    // Update results view display
+    document.getElementById('text-results').textContent = query;
+
+    if (query.length >= 3) {
+      showResults();
+    } else {
+      showTyping();
+    }
+  }
+
+  function showTyping() {
+    viewResults.classList.remove('active');
+    viewTyping.classList.add('active');
+  }
+
+  function showResults() {
+    viewTyping.classList.remove('active');
+    viewResults.classList.add('active');
+    renderProviders();
+  }
+
+  function renderProviders() {
+    const q = query.toLowerCase();
+    const matches = PROVIDERS.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.specialty.toLowerCase().includes(q)
+    );
+
+    const fab = document.getElementById('fab-results');
+    const noResults = document.getElementById('no-results-overlay');
+
+    if (matches.length === 0) {
+      noResults.classList.add('visible');
+      providerList.innerHTML = '';
+      if (fab) fab.style.display = 'none';
+      return;
+    }
+
+    noResults.classList.remove('visible');
+    if (fab) fab.style.display = '';
+
+    providerList.innerHTML = matches.map((p, i) => `
+      <div class="provider-card ${i === 0 ? 'selected' : ''}" data-idx="${i}">
+        <div class="provider-card-inner">
+          <div class="provider-icon"><img src="${p.icon}" alt=""></div>
+          <div class="provider-info">
+            <p class="provider-name">${escHtml(p.name)}</p>
+            <p class="provider-address ${i === 0 ? 'dark' : ''}">${escHtml(p.address)}</p>
+            <p class="provider-distance">${p.distance}</p>
+          </div>
+        </div>
+      </div>
+    `).join('') + addProviderBlock;
+
+    providerList.querySelectorAll('.provider-card').forEach((card, idx) => {
+      card.addEventListener('click', () => {
+        providerList.querySelectorAll('.provider-card').forEach((c, j) => {
+          c.classList.toggle('selected', j === idx);
+          c.querySelector('.provider-address').classList.toggle('dark', j === idx);
+        });
+      });
+    });
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function makePillGroup(anyGroupId, regularGroupId) {
+    const anyPill = document.querySelector(`#${anyGroupId} .pill[data-any]`);
+    const regularGroup = document.getElementById(regularGroupId);
+
+    document.getElementById(anyGroupId).addEventListener('click', e => {
+      const pill = e.target.closest('.pill[data-any]');
+      if (!pill) return;
+      const selecting = !pill.classList.contains('selected');
+      pill.classList.toggle('selected', selecting);
+      if (selecting) {
+        regularGroup.querySelectorAll('.pill.selected').forEach(p => p.classList.remove('selected'));
+      }
+    });
+
+    regularGroup.addEventListener('click', e => {
+      const pill = e.target.closest('.pill');
+      if (!pill || pill.classList.contains('disabled')) return;
+      pill.classList.toggle('selected');
+      if (anyPill && regularGroup.querySelector('.pill.selected')) {
+        anyPill.classList.remove('selected');
+      }
+    });
+  }
+
+  makePillGroup('day-pills-any', 'day-pills');
+  makePillGroup('hour-pills-any', 'hour-pills');
+
+  // ── Physical keyboard support ──
+  const KEYBOARD_VIEWS = new Set([
+    'view-typing', 'view-results', 'view-add-name',
+    'view-add-address-search-empty', 'view-add-address-search-typing',
+    'view-add-phone', 'view-insurance-member-id'
+  ]);
+
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey) return;
+    const vid = activeViewId();
+    if (!vid || !KEYBOARD_VIEWS.has(vid)) return;
+
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      deleteChar();
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      typeChar(' ');
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+    } else if (e.key === 'Escape') {
+      if (vid === 'view-typing' || vid === 'view-results') handleCancel(e);
+      else goBack();
+    } else if (e.key.length === 1) {
+      e.preventDefault();
+      typeChar(e.key);
+      caps = false;
+      updateCapsUI();
+    }
+  });
+
+  // Init
+  updateCapsUI();
+</script>
+</body>
+</html>
