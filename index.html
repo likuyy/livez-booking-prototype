@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=375, initial-scale=1">
   <title>Booking Flow — Prototype</title>
-  <link rel="stylesheet" href="../../../design-system/tokens.css?v=2">
+  <link rel="stylesheet" href="design-system/tokens.css?v=2">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -593,7 +593,7 @@
   <div class="view active" id="view-typing">
     <div class="status-bar">
       <span class="status-time">9:41</span>
-      <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
     </div>
     <div class="search-header">
       <div class="search-spacer"></div>
@@ -604,14 +604,14 @@
             <span class="placeholder" id="placeholder-typing">Search provider or facility</span>
           </div>
           <button class="clear-btn" id="clear-btn-typing" onmousedown="handleClear(event)">
-            <img src="../../../design-system/assets/field-clear.svg" alt="">
+            <img src="design-system/assets/field-clear.svg" alt="">
           </button>
         </div>
         <a class="cancel-link" onmousedown="handleCancel(event)">Cancel</a>
       </div>
     </div>
     <div class="empty-state">
-      <img class="illustration" src="../../../design-system/assets/illustration-search-empty.svg" alt="">
+      <img class="illustration" src="design-system/assets/illustration-search-empty.svg" alt="">
       <p class="hint-text">Make sure you type at least three letters.</p>
     </div>
     <div class="keyboard" id="keyboard-typing">
@@ -636,15 +636,15 @@
           <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
           <div class="key" data-char="m">m</div>
         </div>
-        <div class="key-shift" id="shift-typing"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
-        <div class="key-delete" id="delete-typing"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+        <div class="key-shift" id="shift-typing"><img src="design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-typing"><img src="design-system/assets/keyboard-delete.svg" alt=""></div>
       </div>
       <div class="keyboard-ctrl">
         <div class="key-numbers">123</div>
         <div class="key-space" id="space-typing">space</div>
         <div class="key-return">return</div>
-        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
-        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="key-emoji"><img src="design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="design-system/assets/keyboard-mic.svg" alt=""></div>
         <div class="home-indicator"></div>
       </div>
     </div>
@@ -654,7 +654,7 @@
   <div class="view" id="view-results">
     <div class="status-bar">
       <span class="status-time">9:41</span>
-      <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+      <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
     </div>
     <div class="search-header">
       <div class="search-spacer"></div>
@@ -665,7 +665,7 @@
             <span class="search-cursor"></span>
           </div>
           <button class="clear-btn visible" id="clear-btn-results" onmousedown="handleClear(event)">
-            <img src="../../../design-system/assets/field-clear-filled.svg" alt="">
+            <img src="design-system/assets/field-clear-filled.svg" alt="">
           </button>
         </div>
         <a class="cancel-link" onmousedown="handleCancel(event)">Cancel</a>
@@ -683,7 +683,7 @@
     <div class="results-scroll">
       <div class="provider-list" id="provider-list"></div>
     </div>
-    <button class="fab" id="fab-results" onclick="navigateTo('view-patient')"><img src="../../../design-system/assets/fab-arrow.svg" alt=""></button>
+    <button class="fab" id="fab-results" onclick="navigateTo('view-patient')"><img src="design-system/assets/fab-arrow.svg" alt=""></button>
     <div class="keyboard" id="keyboard-results">
       <div class="keyboard-keys">
         <div class="key-row top">
@@ -706,15 +706,15 @@
           <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
           <div class="key" data-char="m">m</div>
         </div>
-        <div class="key-shift" id="shift-results"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
-        <div class="key-delete" id="delete-results"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+        <div class="key-shift" id="shift-results"><img src="design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-results"><img src="design-system/assets/keyboard-delete.svg" alt=""></div>
       </div>
       <div class="keyboard-ctrl">
         <div class="key-numbers">123</div>
         <div class="key-space" id="space-results">space</div>
         <div class="key-return">return</div>
-        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
-        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="key-emoji"><img src="design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="design-system/assets/keyboard-mic.svg" alt=""></div>
         <div class="home-indicator"></div>
       </div>
     </div>
@@ -725,14 +725,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -749,7 +749,7 @@
       </div>
     </div>
     <button class="form-fab disabled" id="fab-add-name" onclick="if(!this.classList.contains('disabled')) navigateTo('view-add-address')">
-      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+      <img src="design-system/assets/fab-arrow.svg" alt="">
     </button>
     <div class="keyboard" id="keyboard-name">
       <div class="keyboard-keys">
@@ -773,15 +773,15 @@
           <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
           <div class="key" data-char="m">m</div>
         </div>
-        <div class="key-shift" id="shift-name"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
-        <div class="key-delete" id="delete-name"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+        <div class="key-shift" id="shift-name"><img src="design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-name"><img src="design-system/assets/keyboard-delete.svg" alt=""></div>
       </div>
       <div class="keyboard-ctrl">
         <div class="key-numbers">123</div>
         <div class="key-space" id="space-name">space</div>
         <div class="key-return">return</div>
-        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
-        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="key-emoji"><img src="design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="design-system/assets/keyboard-mic.svg" alt=""></div>
         <div class="home-indicator"></div>
       </div>
     </div>
@@ -792,14 +792,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -816,7 +816,7 @@
     </div>
     <button class="skip-abs" style="bottom:26px" onclick="navigateTo('view-add-phone')">Skip</button>
     <button class="form-fab" style="bottom:20px" onclick="navigateTo('view-add-phone')">
-      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+      <img src="design-system/assets/fab-arrow.svg" alt="">
     </button>
   </div>
 
@@ -825,10 +825,10 @@
     <div class="addr-search-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="addr-search-row">
-        <button class="addr-back-btn" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="addr-back-btn" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div class="addr-search-field">
           <div class="addr-input-display" id="addr-display-empty">
             <span class="placeholder">Search address</span>
@@ -838,12 +838,12 @@
     </div>
     <div class="addr-results-area">
       <div class="addr-current-location" onclick="selectAddress('Current location')">
-        <div class="addr-current-location-icon"><img src="../../../design-system/assets/icon-current-location.svg" alt=""></div>
+        <div class="addr-current-location-icon"><img src="design-system/assets/icon-current-location.svg" alt=""></div>
         <span class="addr-current-location-text">Current location</span>
       </div>
     </div>
     <div class="addr-empty-state">
-      <img class="illustration" src="../../../design-system/assets/illustration-address-empty.svg?v=3" alt="">
+      <img class="illustration" src="design-system/assets/illustration-address-empty.svg?v=3" alt="">
       <p class="hint-text">Start typing the address you need</p>
     </div>
     <div class="keyboard" id="keyboard-addr-empty">
@@ -868,15 +868,15 @@
           <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
           <div class="key" data-char="m">m</div>
         </div>
-        <div class="key-shift" id="shift-addrempty"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
-        <div class="key-delete" id="delete-addrempty"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+        <div class="key-shift" id="shift-addrempty"><img src="design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-addrempty"><img src="design-system/assets/keyboard-delete.svg" alt=""></div>
       </div>
       <div class="keyboard-ctrl">
         <div class="key-numbers">123</div>
         <div class="key-space" id="space-addrempty">space</div>
         <div class="key-return">return</div>
-        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
-        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="key-emoji"><img src="design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="design-system/assets/keyboard-mic.svg" alt=""></div>
         <div class="home-indicator"></div>
       </div>
     </div>
@@ -887,17 +887,17 @@
     <div class="addr-search-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="addr-search-row">
-        <button class="addr-back-btn" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="addr-back-btn" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div class="addr-search-field">
           <div class="addr-input-display" id="addr-display-typing">
             <span id="addr-text-typing"></span>
             <span class="search-cursor"></span>
           </div>
           <button class="addr-clear-btn visible" id="addr-clear-btn" onmousedown="clearAddressQuery(event)">
-            <img src="../../../design-system/assets/field-clear-filled.svg" alt="">
+            <img src="design-system/assets/field-clear-filled.svg" alt="">
           </button>
         </div>
       </div>
@@ -925,15 +925,15 @@
           <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
           <div class="key" data-char="m">m</div>
         </div>
-        <div class="key-shift" id="shift-addrtyping"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
-        <div class="key-delete" id="delete-addrtyping"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+        <div class="key-shift" id="shift-addrtyping"><img src="design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-addrtyping"><img src="design-system/assets/keyboard-delete.svg" alt=""></div>
       </div>
       <div class="keyboard-ctrl">
         <div class="key-numbers">123</div>
         <div class="key-space" id="space-addrtyping">space</div>
         <div class="key-return">return</div>
-        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
-        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="key-emoji"><img src="design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="design-system/assets/keyboard-mic.svg" alt=""></div>
         <div class="home-indicator"></div>
       </div>
     </div>
@@ -944,14 +944,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -977,7 +977,7 @@
     </div>
     <button class="skip-abs" style="bottom:344px" onclick="navigateTo('view-patient')">Skip</button>
     <button class="form-fab" onclick="navigateTo('view-patient')">
-      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+      <img src="design-system/assets/fab-arrow.svg" alt="">
     </button>
     <div class="keyboard" id="keyboard-phone">
       <div class="keyboard-keys">
@@ -1001,15 +1001,15 @@
           <div class="key" data-char="'">&#39;</div><div class="key" data-char='"'>&quot;</div>
           <div class="key" data-char="+">+</div>
         </div>
-        <div class="key-shift" id="shift-phone" style="background:#fff"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
-        <div class="key-delete" id="delete-phone"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+        <div class="key-shift" id="shift-phone" style="background:#fff"><img src="design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-phone"><img src="design-system/assets/keyboard-delete.svg" alt=""></div>
       </div>
       <div class="keyboard-ctrl">
         <div class="key-numbers">ABC</div>
         <div class="key-space" id="space-phone">space</div>
         <div class="key-return">return</div>
-        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
-        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="key-emoji"><img src="design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="design-system/assets/keyboard-mic.svg" alt=""></div>
         <div class="home-indicator"></div>
       </div>
     </div>
@@ -1020,14 +1020,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1048,14 +1048,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1075,7 +1075,7 @@
       </div>
     </div>
     <button class="list-fab" onclick="navigateTo('view-hours')">
-      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+      <img src="design-system/assets/fab-arrow.svg" alt="">
     </button>
   </div>
 
@@ -1084,14 +1084,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1110,7 +1110,7 @@
       </div>
     </div>
     <button class="list-fab" style="bottom:22px" onclick="navigateTo('view-insurance-set')">
-      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+      <img src="design-system/assets/fab-arrow.svg" alt="">
     </button>
   </div>
 
@@ -1119,14 +1119,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1161,14 +1161,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1194,14 +1194,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1226,14 +1226,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1254,12 +1254,12 @@
         </svg>
       </div>
       <div style="display:flex;justify-content:center;padding:24px 0 8px">
-        <img src="../../../design-system/assets/illustration-insurance-member-id.svg" alt="" style="width:200px;height:200px;display:block">
+        <img src="design-system/assets/illustration-insurance-member-id.svg" alt="" style="width:200px;height:200px;display:block">
       </div>
     </div>
     <button class="skip-abs" style="bottom:252px" onclick="navigateTo('view-insurance-review')">Set it later</button>
     <button class="form-fab disabled" id="fab-member-id" style="bottom:198px" onclick="navigateTo('view-insurance-review')">
-      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+      <img src="design-system/assets/fab-arrow.svg" alt="">
     </button>
     <div class="keyboard" id="keyboard-member-id">
       <div class="keyboard-keys">
@@ -1283,15 +1283,15 @@
           <div class="key" data-char="b">b</div><div class="key" data-char="n">n</div>
           <div class="key" data-char="m">m</div>
         </div>
-        <div class="key-shift" id="shift-member-id"><img src="../../../design-system/assets/keyboard-shift.svg" alt=""></div>
-        <div class="key-delete" id="delete-member-id"><img src="../../../design-system/assets/keyboard-delete.svg" alt=""></div>
+        <div class="key-shift" id="shift-member-id"><img src="design-system/assets/keyboard-shift.svg" alt=""></div>
+        <div class="key-delete" id="delete-member-id"><img src="design-system/assets/keyboard-delete.svg" alt=""></div>
       </div>
       <div class="keyboard-ctrl">
         <div class="key-numbers">123</div>
         <div class="key-space" id="space-member-id">space</div>
         <div class="key-return">return</div>
-        <div class="key-emoji"><img src="../../../design-system/assets/keyboard-emoji.svg" alt=""></div>
-        <div class="key-mic"><img src="../../../design-system/assets/keyboard-mic.svg" alt=""></div>
+        <div class="key-emoji"><img src="design-system/assets/keyboard-emoji.svg" alt=""></div>
+        <div class="key-mic"><img src="design-system/assets/keyboard-mic.svg" alt=""></div>
         <div class="home-indicator"></div>
       </div>
     </div>
@@ -1302,14 +1302,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1383,7 +1383,7 @@
       </div>
     </div>
     <button class="form-fab disabled" style="bottom:12px" onclick="navigateTo('view-confirm')">
-      <img src="../../../design-system/assets/fab-arrow.svg" alt="">
+      <img src="design-system/assets/fab-arrow.svg" alt="">
     </button>
   </div>
 
@@ -1392,14 +1392,14 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <div style="flex:1"></div>
         <div class="page-nav-right-group">
           <span class="page-nav-cancel" onclick="cancelToSearch()">Cancel</span>
-          <div class="page-nav-right"><img src="../../../design-system/assets/header-right-icon.svg" alt=""></div>
+          <div class="page-nav-right"><img src="design-system/assets/header-right-icon.svg" alt=""></div>
         </div>
       </div>
     </div>
@@ -1449,10 +1449,10 @@
     <div class="page-header">
       <div class="status-bar">
         <span class="status-time">9:41</span>
-        <div class="status-icons"><img src="../../../design-system/assets/status-bar-icons.svg" alt=""></div>
+        <div class="status-icons"><img src="design-system/assets/status-bar-icons.svg" alt=""></div>
       </div>
       <div class="page-nav">
-        <button class="page-nav-back" onclick="goBack()"><img src="../../../design-system/assets/back-arrow.svg" alt=""></button>
+        <button class="page-nav-back" onclick="goBack()"><img src="design-system/assets/back-arrow.svg" alt=""></button>
         <span class="page-nav-title"></span>
         <div class="page-nav-right"></div>
       </div>
@@ -1479,12 +1479,12 @@
   let selectedAddress = '';
   let navStack = [];
 
-  const ICON_A = '../../../design-system/assets/provider-icon-male.svg';
-  const ICON_B = '../../../design-system/assets/provider-icon-female.svg';
-  const ICON_C = '../../../design-system/assets/provider-icon-female-teal.svg';
-  const ICON_ADD = '../../../design-system/assets/icon-add-provider.svg';
-  const ICON_PIN = '../../../design-system/assets/icon-location-pin.svg';
-  const ICON_LOC = '../../../design-system/assets/icon-current-location.svg';
+  const ICON_A = 'design-system/assets/provider-icon-male.svg';
+  const ICON_B = 'design-system/assets/provider-icon-female.svg';
+  const ICON_C = 'design-system/assets/provider-icon-female-teal.svg';
+  const ICON_ADD = 'design-system/assets/icon-add-provider.svg';
+  const ICON_PIN = 'design-system/assets/icon-location-pin.svg';
+  const ICON_LOC = 'design-system/assets/icon-current-location.svg';
 
   const ICON_PERSON_SVG = `<svg viewBox="0 0 26 28.4619" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><path d="M13 15.9619C18.4906 15.9619 23 19.5918 23 23.9619V25.4619H24.5C25.3284 25.4619 26 24.7903 26 23.9619C26 17.3225 19.4602 12.9619 13 12.9619C6.54395 12.9621 0 17.3044 0 23.9619C0 24.7903 0.671573 25.4619 1.5 25.4619H3V23.9619C3 19.577 7.50937 15.962 13 15.9619ZM18.5391 7.03809C18.5391 10.0967 16.0587 12.577 12.9999 12.5771C9.94157 12.577 7.46191 10.097 7.46191 7.03809C7.46191 3.98253 9.2843 1.94531 13 1.94531C16.7154 1.94531 18.5391 3.98237 18.5391 7.03809ZM13 0C8.28465 0 4.46191 3.07284 4.46191 7.03809C4.46191 11.0034 8.2843 14.0769 12.9999 14.0771C17.7154 14.0769 21.5391 11.0037 21.5391 7.03809C21.5387 3.07257 17.7151 0 13 0Z" fill="#BCC5C9"/></svg>`;
 
